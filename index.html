@@ -399,7 +399,14 @@
           </select>
         </div>
 
-        <div id="vocabTopicChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="vocabTopicChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1 min-w-0"></div>
+          <button id="btnAutoRegroupTopics" type="button" title="Dùng AI phân loại lại toàn bộ từ vựng cũ vào 13 chủ đề mới chuẩn hơn"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#c5dff6] bg-[#e5f2fd] text-[#2b7cc2] text-xs font-medium hover:bg-[#d6ebfc] transition shrink-0">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span id="regroupLabel">AI xếp lại chủ đề</span>
+          </button>
+        </div>
         <div id="vocabList" class="space-y-4"></div>
       </div>
     </section>
@@ -646,8 +653,8 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label for="vocabPron" class="block text-xs font-medium text-[#17304d] mb-1">Phiên âm Việt</label>
-            <input id="vocabPron" type="text" placeholder="kông-bu-ha-ta"
+            <label for="vocabPron" class="block text-xs font-medium text-[#17304d] mb-1">Phiên âm Latinh</label>
+            <input id="vocabPron" type="text" placeholder="an-nyeong-ha-se-yo"
               class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
           </div>
           <div>
@@ -1079,7 +1086,7 @@
           id: 'v-1',
           word: '안녕하세요',
           pos: 'Cụm từ / Chào hỏi',
-          pron: 'an-nhơng-ha-sê-yô',
+          pron: 'an-nyeong-ha-se-yo',
           topic: 'Chào hỏi & Giao tiếp',
           meaning: 'Xin chào (lịch sự)',
           example: '안녕하세요, 저는 베트남 사람이에요.',
@@ -1091,7 +1098,7 @@
           id: 'v-2',
           word: '감사합니다',
           pos: 'Cụm từ / Chào hỏi',
-          pron: 'kam-sa-ham-ni-ta',
+          pron: 'gam-sa-ham-ni-da',
           topic: 'Chào hỏi & Giao tiếp',
           meaning: 'Cảm ơn (trang trọng)',
           example: '도와주셔서 감사합니다.',
@@ -1103,8 +1110,8 @@
           id: 'v-3',
           word: '공부하다',
           pos: 'Động từ',
-          pron: 'kông-bu-ha-ta',
-          topic: 'Động từ cơ bản',
+          pron: 'gong-bu-ha-da',
+          topic: 'Động từ & Hành động',
           meaning: 'Học, học tập',
           example: '매일 한국어를 공부해요.',
           source: 'Từ mẫu khởi động',
@@ -1115,8 +1122,8 @@
           id: 'v-4',
           word: '먹다',
           pos: 'Động từ',
-          pron: 'mơk-ta',
-          topic: 'Động từ cơ bản',
+          pron: 'meok-da',
+          topic: 'Động từ & Hành động',
           meaning: 'Ăn',
           example: '밥을 먹어요. (Tôi ăn cơm.)',
           source: 'Từ mẫu khởi động',
@@ -1127,8 +1134,8 @@
           id: 'v-5',
           word: '가다',
           pos: 'Động từ',
-          pron: 'ka-ta',
-          topic: 'Động từ cơ bản',
+          pron: 'ga-da',
+          topic: 'Động từ & Hành động',
           meaning: 'Đi',
           example: '회사에 가요. (Tôi đi làm / đi công ty.)',
           source: 'Từ mẫu khởi động',
@@ -1140,7 +1147,7 @@
           word: '물',
           pos: 'Danh từ',
           pron: 'mul',
-          topic: 'Ăn uống & Đời sống',
+          topic: 'Ăn uống',
           meaning: 'Nước',
           example: '물 한 잔 주세요. (Cho tôi một ly nước.)',
           source: 'Từ mẫu khởi động',
@@ -1151,8 +1158,8 @@
           id: 'v-7',
           word: '시간',
           pos: 'Danh từ',
-          pron: 'si-kan',
-          topic: 'Thời gian & Số đếm',
+          pron: 'si-gan',
+          topic: 'Số đếm & Thời gian',
           meaning: 'Thời gian / tiếng đồng hồ',
           example: '오늘 시간이 있어요? (Hôm nay bạn có rảnh không?)',
           source: 'Từ mẫu khởi động',
@@ -1294,7 +1301,13 @@
         } : clone(DEFAULT_DATA.studyLog),
         milestones: Array.isArray(parsed.milestones) ? parsed.milestones : clone(DEFAULT_DATA.milestones),
         stages: Array.isArray(parsed.stages) ? parsed.stages : clone(DEFAULT_DATA.stages),
-        vocab: Array.isArray(parsed.vocab) ? parsed.vocab : clone(DEFAULT_DATA.vocab),
+        vocab: Array.isArray(parsed.vocab) ? parsed.vocab.map(v => {
+          const legacyMap = {
+            'Thời gian & Số đếm': 'Số đếm & Thời gian',
+            'Động từ cơ bản': 'Động từ & Hành động'
+          };
+          return legacyMap[v.topic] ? { ...v, topic: legacyMap[v.topic] } : v;
+        }) : clone(DEFAULT_DATA.vocab),
         links: Array.isArray(parsed.links) ? parsed.links : clone(DEFAULT_DATA.links),
         notes: Array.isArray(parsed.notes) ? parsed.notes : clone(DEFAULT_DATA.notes)
       };
@@ -2778,7 +2791,7 @@ ${hintLine}
 Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không giải thích thêm) với các trường:
 {
   "word": "từ tiếng Hàn chuẩn bằng chữ Hangul (한글), ví dụ u yu -> 우유",
-  "pron": "phiên âm tiếng Việt dễ đọc kiểu u-yu, an-nyeong-ha-se-yo",
+  "pron": "phiên âm Latinh chuẩn (Revised Romanization) gạch nối theo từng âm tiết kiểu u-yu, an-nyeong-ha-se-yo để người học nhìn âm ghép lại được chữ Hangul",
   "pos": "chọn đúng 1 trong: Danh từ | Động từ | Tính từ | Trạng từ | Cụm từ / Chào hỏi | Tiểu từ / Đuôi câu | Khác",
   "topic": "BẮT BUỘC phân loại nhất quán theo nghĩa cốt lõi của từ, chọn đúng 1 trong: Chào hỏi & Giao tiếp | Gia đình & Xưng hô | Bản thân & Nghề nghiệp | Số đếm & Thời gian | Ăn uống | Mua sắm & Giá cả | Địa điểm & Di chuyển | Nhà cửa & Đồ vật | Học tập & Công việc | Thời tiết & Sức khỏe | Động từ & Hành động | Tính từ & Miêu tả | Khác (ví dụ: bố mẹ/anh chị em/ông bà/xưng hô -> luôn là Gia đình & Xưng hô; đồ ăn/uống -> luôn là Ăn uống)",
   "meaning": "nghĩa tiếng Việt ngắn gọn, dễ hiểu",
@@ -3441,6 +3454,79 @@ Trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown):
     if (timerRunning) {
       startTimerTicker();
     }
+    document.getElementById('btnAutoRegroupTopics').addEventListener('click', async () => {
+      if (state.vocab.length === 0) {
+        showToast('Chưa có từ vựng nào để sắp xếp.');
+        return;
+      }
+      const key = loadAiKey();
+      if (!key) {
+        refreshAiUI();
+        openModal('aiModal');
+        showToast('Hãy dán Gemini API Key trước nhé.');
+        return;
+      }
+      const btn = document.getElementById('btnAutoRegroupTopics');
+      const lbl = document.getElementById('regroupLabel');
+      btn.disabled = true;
+      lbl.textContent = 'Đang xếp...';
+
+      try {
+        const items = state.vocab.map(v => ({ id: v.id, word: v.word, meaning: v.meaning }));
+        const validTopics = VOCAB_TOPICS.filter(t => t !== 'Tất cả');
+        const prompt = `Bạn là giáo viên tiếng Hàn. Hãy phân loại lại toàn bộ danh sách từ vựng dưới đây vào đúng 1 chủ đề chuẩn nhất trong danh sách sau:
+${validTopics.join(' | ')}
+
+Quy tắc bắt buộc:
+- Tất cả từ về bố, mẹ, ông, bà, anh, chị, em, vợ, chồng, gia đình, xưng hô -> LUÔN vào "Gia đình & Xưng hô".
+- Đồ ăn, thức uống (sữa, cơm, nước, trà...) -> LUÔN vào "Ăn uống".
+- Số đếm, ngày, tháng, năm, giờ, hôm nay/ngày mai -> "Số đếm & Thời gian".
+- Nhất quán 100% giữa các từ cùng nhóm nghĩa.
+
+Danh sách từ:
+${JSON.stringify(items)}
+
+Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
+{ "id": "...", "topic": "...", "pron": "phiên âm Latinh chuẩn Revised Romanization gạch nối âm tiết kiểu an-nyeong-ha-se-yo" }`;
+
+        const data = await callGeminiWithFallback(key, {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        });
+        const rawText = data.candidates && data.candidates[0] && data.candidates[0].content &&
+          data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
+          data.candidates[0].content.parts[0].text;
+        if (!rawText) throw new Error('AI không trả về dữ liệu hợp lệ.');
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const updates = JSON.parse(cleaned);
+        if (!Array.isArray(updates)) throw new Error('Định dạng AI trả về không đúng.');
+
+        let changed = 0;
+        const allowed = new Set(validTopics);
+        updates.forEach(u => {
+          const target = state.vocab.find(v => v.id === u.id);
+          if (!target) return;
+          if (u.topic && allowed.has(u.topic) && target.topic !== u.topic) {
+            target.topic = u.topic;
+            changed += 1;
+          }
+          if (u.pron && typeof u.pron === 'string') {
+            target.pron = u.pron.trim();
+          }
+        });
+
+        selectedVocabTopic = 'Tất cả';
+        saveState();
+        renderAll();
+        showToast(`Đã xếp lại chủ đề (${changed} từ được đổi nhóm) & chuẩn hóa phiên âm!`);
+      } catch (err) {
+        showToast(err.message || 'Lỗi khi sắp xếp lại chủ đề.');
+      } finally {
+        btn.disabled = false;
+        lbl.textContent = 'AI xếp lại chủ đề';
+      }
+    });
+
     grantWeeklyFreezesIfNeeded();
     refreshAiUI();
 
