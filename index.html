@@ -2671,7 +2671,77 @@
       }
     }
 
-    async function analyzeKoreanWithAI(rawInput) {
+    let cachedWorkingGeminiModel = '';
+
+    async function callGeminiWithFallback(key, requestBody) {
+      const candidates = [
+        ...(cachedWorkingGeminiModel ? [cachedWorkingGeminiModel] : []),
+        'gemini-3.5-flash-lite',
+        'gemini-3.8-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-3.1-flash-lite',
+        'gemini-4-hydrogen'
+      ];
+      const tried = new Set();
+      let lastErr = null;
+
+      for (const model of candidates) {
+        if (tried.has(model)) continue;
+        tried.add(model);
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestBody)
+        });
+        if (res.ok) {
+          cachedWorkingGeminiModel = model;
+          return await res.json();
+        }
+        if (res.status === 404) {
+          lastErr = new Error('Model ' + model + ' không khả dụng (404).');
+          continue;
+        }
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          let detail = '';
+          try {
+            const errJson = await res.json();
+            detail = (errJson && errJson.error && errJson.error.message) ? ' · ' + errJson.error.message : '';
+          } catch (_) {}
+          throw new Error('API Key lỗi hoặc bị chặn (HTTP ' + res.status + ')' + detail);
+        }
+        lastErr = new Error('AI không phản hồi (HTTP ' + res.status + ').');
+      }
+
+      // Auto-discover available models from the user's API key if hardcoded list returned 404
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const models = (listData.models || []).filter(m =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes('generateContent') &&
+            m.name && !tried.has(m.name.replace(/^models\//, ''))
+          );
+          const pick = models.find(m => /flash/i.test(m.name)) || models[0];
+          if (pick) {
+            const pickedId = pick.name.replace(/^models\//, '');
+            const retryRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(pickedId)}:generateContent?key=${encodeURIComponent(key)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(requestBody)
+            });
+            if (retryRes.ok) {
+              cachedWorkingGeminiModel = pickedId;
+              return await retryRes.json();
+            }
+          }
+        }
+      } catch (_) {}
+
+      throw lastErr || new Error('Không tìm thấy model Gemini khả dụng cho API Key này.');
+    }
+
+    async function analyzeKoreanWithAI(rawInput, meaningHint) {
       const key = loadAiKey();
       if (!key) {
         refreshAiUI();
@@ -2680,34 +2750,27 @@
         return null;
       }
 
+      const hintLine = meaningHint ? `Gợi ý nghĩa tiếng Việt người học đã điền: "${meaningHint}".` : '';
       const prompt = `Bạn là giáo viên tiếng Hàn dạy cho người Việt mới bắt đầu.
-Người học vừa nhập: "${rawInput}" (có thể là chữ Latinh/phiên âm hoặc chữ Hangul, đôi khi kèm nghĩa tiếng Việt).
+Người học vừa nhập: "${rawInput}" (có thể là chữ Latinh/phiên âm kiểu "u yu", "annyeonghaseyo" hoặc chữ Hangul).
+${hintLine}
 Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không giải thích thêm) với các trường:
 {
-  "word": "từ tiếng Hàn chuẩn bằng chữ Hangul (한글)",
-  "pron": "phiên âm tiếng Việt dễ đọc kiểu an-nhơng-ha-sê-yô",
+  "word": "từ tiếng Hàn chuẩn bằng chữ Hangul (한글), ví dụ u yu -> 우유",
+  "pron": "phiên âm tiếng Việt dễ đọc kiểu u-yu, an-nhơng-ha-sê-yô",
   "pos": "chọn đúng 1 trong: Danh từ | Động từ | Tính từ | Trạng từ | Cụm từ / Chào hỏi | Tiểu từ / Đuôi câu | Khác",
   "topic": "chọn đúng 1 trong: Chào hỏi & Giao tiếp | Động từ cơ bản | Ăn uống & Đời sống | Thời gian & Số đếm | Địa điểm & Di chuyển | Mua sắm & Giá cả | Khác",
   "meaning": "nghĩa tiếng Việt ngắn gọn, dễ hiểu",
   "example": "1 câu ví dụ ngắn bằng tiếng Hàn kèm dịch tiếng Việt trong ngoặc"
 }`;
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: 'application/json'
-          }
-        })
+      const data = await callGeminiWithFallback(key, {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json'
+        }
       });
 
-      if (!res.ok) {
-        throw new Error('AI không phản hồi (HTTP ' + res.status + '). Kiểm tra lại API Key.');
-      }
-      const data = await res.json();
       const rawText = data.candidates && data.candidates[0] && data.candidates[0].content &&
         data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
         data.candidates[0].content.parts[0].text;
@@ -2809,15 +2872,16 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
 
     document.getElementById('btnModalAiFill').addEventListener('click', async () => {
       const raw = document.getElementById('vocabWord').value.trim();
-      if (!raw) {
-        showToast('Nhập từ (Latinh hoặc 한글) vào ô đầu tiên trước nhé.');
+      const meaningHint = document.getElementById('vocabMeaning').value.trim();
+      if (!raw && !meaningHint) {
+        showToast('Nhập từ (Latinh hoặc 한글) hoặc nghĩa tiếng Việt trước nhé.');
         return;
       }
       const btn = document.getElementById('btnModalAiFill');
       btn.disabled = true;
       btn.textContent = 'Đang điền...';
       try {
-        const info = await analyzeKoreanWithAI(raw);
+        const info = await analyzeKoreanWithAI(raw || meaningHint, meaningHint);
         if (info) {
           applyAiResultToModal(info, raw);
           showToast('AI đã điền xong, bạn kiểm tra lại rồi bấm Lưu nhé.');
@@ -3243,19 +3307,10 @@ Trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown):
         parts.push({ inlineData: { mimeType: imgMime, data: imgBase64 } });
       }
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts }],
-          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
-        })
+      const data = await callGeminiWithFallback(key, {
+        contents: [{ parts }],
+        generationConfig: { responseMimeType: 'application/json' }
       });
-
-      if (!res.ok) {
-        throw new Error('AI không phản hồi (HTTP ' + res.status + '). Kiểm tra lại API Key.');
-      }
-      const data = await res.json();
       const rawText = data.candidates && data.candidates[0] && data.candidates[0].content &&
         data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
         data.candidates[0].content.parts[0].text;
