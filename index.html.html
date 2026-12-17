@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한국어 노트 — Sổ tay, Lộ trình &amp; Nhai từ tiếng Hàn</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --ink: #1e2430;
+      --muted: #647084;
+      --line: #e6e2da;
+      --accent: #334e8c;
+      --accent-soft: #eef2fa;
+      --rose: #c85a53;
+      --rose-soft: #fdf0ef;
+      --sage: #3f7a5c;
+      --sage-soft: #edf6f1;
+      --amber: #b3741d;
+      --amber-soft: #fdf6e9;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .kr {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+    }
+    .tab-btn {
+      position: relative;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      font-weight: 600;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .progress-track {
+      background: #ece9e2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .modal-backdrop {
+      background: rgba(20, 26, 38, 0.45);
+      backdrop-filter: blur(2px);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .flashcard {
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .flashcard:hover {
+      border-color: #c7d1e6;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-[#e6e2da] sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#334e8c] text-white flex items-center justify-center font-bold text-lg kr shrink-0">
+          한
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#1e2430] truncate">
+            <span class="kr">한국어 노트</span> · Sổ tay tự học tiếng Hàn
+          </h1>
+          <p class="text-xs text-[#647084] hidden sm:block">Học chậm mà chắc bằng sách · Nhai lại từ vựng mỗi ngày</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnSync" type="button" title="Đồng bộ tự động giữa máy tính & điện thoại qua GitHub Gist"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border border-[#d6e0f5] bg-[#eef2fa] text-[#334e8c] hover:bg-[#e1e8f7] transition">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-[#8c96a6]"></span>
+          <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Đồng bộ</span>
+        </button>
+        <button id="btnExport" type="button" title="Xuất dữ liệu JSON để sao lưu"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border border-[#e6e2da] text-[#1e2430] hover:bg-[#f4f2ec] transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Xuất JSON</span>
+        </button>
+        <label title="Nhập dữ liệu từ file JSON"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border border-[#e6e2da] text-[#1e2430] hover:bg-[#f4f2ec] transition cursor-pointer">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Nhập JSON</span>
+          <input id="inputImport" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+        <button id="btnReset" type="button" title="Khôi phục dữ liệu mẫu"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#e6e2da] text-[#647084] hover:text-[#c85a53] hover:border-[#e6c4c2] hover:bg-[#fdf0ef] transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5">
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Điều hướng chính">
+        <button data-tab="roadmap" type="button" class="tab-btn active inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm whitespace-nowrap">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          Lộ trình tự học
+        </button>
+        <button data-tab="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#647084] hover:bg-[#f4f2ec] whitespace-nowrap">
+          <i data-lucide="repeat" class="w-4 h-4"></i>
+          Từ vựng (Nhai lại)
+          <span id="dueBadge" class="hidden text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-[#c85a53] text-white">0</span>
+        </button>
+        <button data-tab="links" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#647084] hover:bg-[#f4f2ec] whitespace-nowrap">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>
+          Kho link
+        </button>
+        <button data-tab="notes" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#647084] hover:bg-[#f4f2ec] whitespace-nowrap">
+          <i data-lucide="sticky-note" class="w-4 h-4"></i>
+          Ghi chú nhanh
+        </button>
+        <button data-tab="guide" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#647084] hover:bg-[#f4f2ec] whitespace-nowrap">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          Cách up GitHub
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="card p-4 flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-medium text-[#647084]">Tiến độ lộ trình</p>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="statPercent" class="text-xl sm:text-2xl font-bold text-[#1e2430]">0%</span>
+            <span id="statTasks" class="text-xs text-[#647084]">0/0</span>
+          </div>
+          <div class="progress-track h-1.5 mt-2">
+            <div id="statProgressBar" class="progress-fill h-full" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-[#eef2fa] text-[#334e8c] flex items-center justify-center shrink-0 hidden sm:flex">
+          <i data-lucide="target" class="w-4 h-4"></i>
+        </div>
+      </div>
+
+      <div class="card p-4 flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-medium text-[#647084]">Nhai từ hôm nay</p>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="statVocabToday" class="text-xl sm:text-2xl font-bold text-[#1e2430]">0</span>
+            <span id="statVocabGoal" class="text-xs text-[#647084]">/ 7 từ</span>
+          </div>
+          <p id="statVocabDue" class="text-[11px] text-[#c85a53] mt-1 font-medium">0 từ đến hạn ôn</p>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-[#fdf6e9] text-[#b3741d] flex items-center justify-center shrink-0 hidden sm:flex">
+          <i data-lucide="repeat" class="w-4 h-4"></i>
+        </div>
+      </div>
+
+      <div class="card p-4 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-medium text-[#647084]">Link tài liệu</p>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="statLinks" class="text-xl sm:text-2xl font-bold text-[#1e2430]">0</span>
+            <span id="statLinksActive" class="text-xs text-[#3f7a5c] font-medium">0 đang học</span>
+          </div>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-[#edf6f1] text-[#3f7a5c] flex items-center justify-center shrink-0 hidden sm:flex">
+          <i data-lucide="link-2" class="w-4 h-4"></i>
+        </div>
+      </div>
+
+      <div class="card p-4 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-medium text-[#647084]">Ghi chú cá nhân</p>
+          <div class="flex items-baseline gap-1.5 mt-1">
+            <span id="statNotes" class="text-xl sm:text-2xl font-bold text-[#1e2430]">0</span>
+            <span class="text-xs text-[#647084]">đã lưu</span>
+          </div>
+        </div>
+        <div class="w-9 h-9 rounded-xl bg-[#fdf0ef] text-[#c85a53] flex items-center justify-center shrink-0 hidden sm:flex">
+          <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ROADMAP -->
+    <section id="tab-roadmap" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#1e2430]">Lộ trình tự học bằng sách (Chậm mà chắc · ~2 năm)</h2>
+          <p class="text-sm text-[#647084]">Thiết kế thoáng cho người tự học: ~45–60 phút/ngày, ưu tiên nhớ sâu hơn chạy nhanh.</p>
+        </div>
+        <button id="btnAddStage" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Thêm giai đoạn
+        </button>
+      </div>
+
+      <!-- Daily Routine Hint -->
+      <div class="card p-4 bg-[#eef2fa]/60 border-[#d6e0f5] flex flex-col sm:flex-row sm:items-center gap-3 text-sm">
+        <div class="w-9 h-9 rounded-xl bg-white text-[#334e8c] border border-[#d6e0f5] flex items-center justify-center shrink-0">
+          <i data-lucide="clock" class="w-4 h-4"></i>
+        </div>
+        <div class="space-y-0.5">
+          <p class="font-semibold text-[#263a68]">Nhịp học mỗi ngày gợi ý (~45–60 phút, không áp lực)</p>
+          <p class="text-xs sm:text-sm text-[#3c4d73]">
+            <strong>15 phút</strong> nhai 5–7 từ mới &amp; ôn từ cũ (tab <em>Từ vựng</em>) →
+            <strong>25 phút</strong> đọc &amp; làm bài trong sách (1 bài chia làm 7–10 ngày cho ngấm) →
+            <strong>10–15 phút</strong> nghe audio/link tặng kèm &amp; đọc nhẩm theo thành tiếng.
+          </p>
+        </div>
+      </div>
+
+      <div id="roadmapList" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB: VOCAB (SPACED REPETITION) -->
+    <section id="tab-vocab" class="space-y-4 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#1e2430]">Nhai đi nhai lại từ vựng (Ôn lặp ngắt quãng)</h2>
+          <p class="text-sm text-[#647084]">Mỗi ngày thêm 5–10 từ từ sách bạn đang học. Từ quên sẽ quay lại ngay, từ nhớ rồi sẽ giãn 1 → 3 → 7 → 14 → 30 ngày.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#e6e2da] bg-white text-xs">
+            <span class="text-[#647084]">Mục tiêu:</span>
+            <select id="dailyGoalSelect" aria-label="Mục tiêu từ vựng mỗi ngày" class="font-semibold text-[#1e2430] bg-transparent focus:outline-none">
+              <option value="5">5 từ/ngày</option>
+              <option value="7">7 từ/ngày</option>
+              <option value="8">8 từ/ngày</option>
+              <option value="10">10 từ/ngày</option>
+            </select>
+          </div>
+          <button id="btnAddVocab" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Thêm từ mới
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Capture + AI Assistant -->
+      <div class="card p-4 bg-[#eef2fa]/50 border-[#d6e0f5] space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm font-semibold text-[#263a68] flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#334e8c]"></i>
+            Ghi nhanh từ vừa học (nhập chữ Latinh hoặc 한글)
+          </p>
+          <button id="btnOpenAiSettings" type="button"
+            class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-[#d6e0f5] bg-white text-[#334e8c] hover:bg-[#eef2fa] transition">
+            <span id="aiDot" class="w-1.5 h-1.5 rounded-full bg-[#8c96a6]"></span>
+            <span id="aiBtnLabel">Cài đặt AI</span>
+          </button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="quickVocabInput" type="text" placeholder="Ví dụ: masisseoyo, chingu, hoặc 예쁘다..."
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-[#d6e0f5] bg-white kr focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+          <div class="flex gap-2 shrink-0">
+            <button id="btnQuickAi" type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-xs sm:text-sm font-medium hover:bg-[#293f73] transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span id="quickAiLabel">AI phân tích &amp; điền</span>
+            </button>
+            <button id="btnQuickManual" type="button"
+              class="inline-flex items-center justify-center px-3 py-2 rounded-xl border border-[#d6e0f5] bg-white text-[#1e2430] text-xs sm:text-sm font-medium hover:bg-[#f4f2ec] transition">
+              Tự điền
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] text-[#516282]">
+          Mẹo: Gắn <strong>Gemini API key</strong> miễn phí trong <em>Cài đặt AI</em> để AI tự đổi Latinh → 한글, đoán từ loại (danh/động/tính từ…), ghi phiên âm Việt, nghĩa và câu ví dụ.
+        </p>
+      </div>
+
+      <!-- Flashcard Review Area -->
+      <div id="vocabReviewBox" class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-[#1e2430]">Phiên ôn hôm nay</span>
+            <span id="reviewCounter" class="text-xs px-2 py-0.5 rounded-full bg-[#fdf6e9] text-[#b3741d] font-medium">0 từ đến hạn</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="btnTogglePron" type="button"
+              class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg border border-[#e6e2da] bg-[#faf9f6] text-[#1e2430] hover:bg-[#f4f2ec] transition">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-[#334e8c]"></i>
+              <span id="togglePronLabel">Ẩn phiên âm</span>
+            </button>
+            <button id="btnPracticeAll" type="button"
+              class="text-xs font-medium text-[#334e8c] hover:underline">
+              Luyện lại toàn bộ từ
+            </button>
+          </div>
+        </div>
+
+        <div id="flashcardArea"></div>
+      </div>
+
+      <!-- Vocab Filter & List -->
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-[#647084] absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="vocabSearch" type="text" placeholder="Tìm từ tiếng Hàn, nghĩa hoặc bài/trang sách..."
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+          </div>
+          <select id="vocabFilter" aria-label="Lọc từ vựng"
+            class="px-3 py-2 text-sm rounded-xl border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+            <option value="all">Tất cả từ vựng</option>
+            <option value="due">Đến hạn ôn hôm nay</option>
+            <option value="learning">Đang nhai (Hộp 1–2)</option>
+            <option value="familiar">Khá quen (Hộp 3–4)</option>
+            <option value="mastered">Nhớ lâu (Hộp 5)</option>
+          </select>
+        </div>
+
+        <div id="vocabTopicChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="vocabList" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB: LINKS -->
+    <section id="tab-links" class="space-y-4 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#1e2430]">Kho link được tặng &amp; tài liệu tra cứu</h2>
+          <p class="text-sm text-[#647084]">Dán các link học kèm sách, file nghe hoặc từ điển bạn hay mở vào đây.</p>
+        </div>
+        <button id="btnAddLink" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Thêm link mới
+        </button>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="card p-3.5 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-[#647084] absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="linkSearch" type="text" placeholder="Tìm theo tên tài liệu, ghi chú hoặc URL..."
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-[#faf9f6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+          </div>
+          <select id="linkStatusFilter" aria-label="Lọc theo trạng thái"
+            class="px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-[#faf9f6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="active">Đang học</option>
+            <option value="later">Xem sau</option>
+            <option value="done">Đã xong</option>
+          </select>
+        </div>
+        <div id="linkCategoryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <div id="linksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- TAB: NOTES -->
+    <section id="tab-notes" class="space-y-4 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#1e2430]">Ghi chú nhanh</h2>
+          <p class="text-sm text-[#647084]">Ghi lại mẫu ngữ pháp trong sách, mẹo phát âm hoặc câu ví dụ hay.</p>
+        </div>
+        <button id="btnAddNote" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Tạo ghi chú
+        </button>
+      </div>
+
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-[#647084] absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="noteSearch" type="text" placeholder="Tìm trong ghi chú (tiếng Việt hoặc 한글)..."
+          class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+      </div>
+
+      <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- TAB: GITHUB GUIDE -->
+    <section id="tab-guide" class="space-y-4 hidden">
+      <div>
+        <h2 class="text-lg font-bold text-[#1e2430]">Cách đưa trang này lên GitHub Pages</h2>
+        <p class="text-sm text-[#647084]">Chỉ cần đúng 1 file <code class="px-1.5 py-0.5 rounded bg-[#ece9e2] text-xs">index.html</code> là chạy ngay, miễn phí hoàn toàn.</p>
+      </div>
+
+      <div class="card p-5 space-y-4">
+        <ol class="space-y-4 text-sm text-[#1e2430]">
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#334e8c] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <div>
+              <p class="font-semibold">Tạo repository mới trên GitHub</p>
+              <p class="text-[#647084] mt-0.5">Đăng nhập GitHub → nhấn <strong>New repository</strong> → đặt tên (ví dụ: <code class="px-1 py-0.5 rounded bg-[#f4f2ec] text-xs">korean-notes</code>), chọn <strong>Public</strong> rồi nhấn <strong>Create repository</strong>.</p>
+            </div>
+          </li>
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#334e8c] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <div>
+              <p class="font-semibold">Upload file <code class="px-1 py-0.5 rounded bg-[#f4f2ec] text-xs">index.html</code></p>
+              <p class="text-[#647084] mt-0.5">Trong repo vừa tạo, nhấn <strong>Add file → Upload files</strong>, kéo thả file <code class="px-1 py-0.5 rounded bg-[#f4f2ec] text-xs">index.html</code> vào rồi nhấn <strong>Commit changes</strong>.</p>
+            </div>
+          </li>
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#334e8c] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <div>
+              <p class="font-semibold">Bật GitHub Pages</p>
+              <p class="text-[#647084] mt-0.5">Vào <strong>Settings → Pages</strong>. Ở mục <strong>Build and deployment</strong>, chọn Source là <strong>Deploy from a branch</strong>, Branch là <strong>main</strong> và thư mục <strong>/ (root)</strong> → nhấn <strong>Save</strong>.</p>
+            </div>
+          </li>
+          <li class="flex gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#334e8c] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+            <div>
+              <p class="font-semibold">Mở trang và sao lưu dữ liệu</p>
+              <p class="text-[#647084] mt-0.5">Chờ 1–2 phút, GitHub sẽ hiện link dạng <code class="px-1 py-0.5 rounded bg-[#f4f2ec] text-xs">https://ten-cua-ban.github.io/korean-notes/</code>. Dữ liệu từ vựng, lộ trình, link và ghi chú tự lưu trên trình duyệt; khi đổi máy hãy dùng nút <strong>Xuất JSON</strong> và <strong>Nhập JSON</strong>.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="p-3.5 rounded-xl bg-[#eef2fa] border border-[#d6e0f5] text-xs text-[#263a68] flex gap-2.5">
+          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <div>
+            <strong>Lưu ý nhỏ:</strong> Vì GitHub Pages là web tĩnh, mọi thay đổi bạn nhập sẽ nằm trong bộ nhớ trình duyệt (<code class="px-1 py-0.5 rounded bg-white/70">localStorage</code>). Thỉnh thoảng nhấn <strong>Xuất JSON</strong> để cất 1 bản backup an toàn nhé.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#e6e2da] bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#647084]">
+      <span><span class="kr font-medium">천천히, 꾸준히!</span> · Chậm rãi nhưng đều đặn mới nhớ lâu.</span>
+      <span id="saveIndicator" class="inline-flex items-center gap-1.5 text-[#3f7a5c]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#3f7a5c]"></span>
+        Tự động lưu trên trình duyệt
+      </span>
+    </div>
+  </footer>
+
+  <!-- Modal: Add/Edit Vocab -->
+  <div id="vocabModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="vocabModalTitle" class="text-base font-bold text-[#1e2430]">Thêm từ vựng mới</h3>
+        <button data-close-modal="vocabModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="vocabForm" class="space-y-3.5">
+        <input type="hidden" id="vocabId" />
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#faf9f6] border border-[#e6e2da]">
+          <span class="text-[11px] text-[#647084]">Nhập Latinh (vd: <em>gamsahamnida</em>) hoặc 한글 rồi bấm AI điền giúp:</span>
+          <button id="btnModalAiFill" type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#334e8c] text-white text-[11px] font-medium hover:bg-[#293f73] transition shrink-0">
+            <i data-lucide="sparkles" class="w-3 h-3"></i>
+            AI tự điền
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="vocabWord" class="block text-xs font-medium text-[#1e2430] mb-1">Từ tiếng Hàn (한글) *</label>
+            <input id="vocabWord" type="text" required placeholder="Ví dụ: 공부하다"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] kr focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+          </div>
+          <div>
+            <label for="vocabMeaning" class="block text-xs font-medium text-[#1e2430] mb-1">Nghĩa tiếng Việt *</label>
+            <input id="vocabMeaning" type="text" required placeholder="Ví dụ: Học, học tập"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="vocabPron" class="block text-xs font-medium text-[#1e2430] mb-1">Phiên âm Việt</label>
+            <input id="vocabPron" type="text" placeholder="kông-bu-ha-ta"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+          </div>
+          <div>
+            <label for="vocabPos" class="block text-xs font-medium text-[#1e2430] mb-1">Từ loại</label>
+            <select id="vocabPos"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              <option value="Danh từ">Danh từ</option>
+              <option value="Động từ">Động từ</option>
+              <option value="Tính từ">Tính từ</option>
+              <option value="Trạng từ">Trạng từ</option>
+              <option value="Cụm từ / Chào hỏi">Cụm từ / Chào hỏi</option>
+              <option value="Tiểu từ / Đuôi câu">Tiểu từ / Đuôi câu</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label for="vocabTopic" class="block text-xs font-medium text-[#1e2430] mb-1">Nhóm chủ đề</label>
+            <select id="vocabTopic"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              <option value="Chào hỏi & Giao tiếp">Chào hỏi &amp; Giao tiếp</option>
+              <option value="Động từ cơ bản">Động từ cơ bản</option>
+              <option value="Ăn uống & Đời sống">Ăn uống &amp; Đời sống</option>
+              <option value="Thời gian & Số đếm">Thời gian &amp; Số đếm</option>
+              <option value="Địa điểm & Di chuyển">Địa điểm &amp; Di chuyển</option>
+              <option value="Mua sắm & Giá cả">Mua sắm &amp; Giá cả</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="vocabExample" class="block text-xs font-medium text-[#1e2430] mb-1">Câu ví dụ (nên chép từ sách để nhớ ngữ cảnh)</label>
+          <input id="vocabExample" type="text" placeholder="Ví dụ: 매일 한국어를 공부해요. (Mỗi ngày tôi học tiếng Hàn.)"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] kr focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+        </div>
+        <div>
+          <label for="vocabSource" class="block text-xs font-medium text-[#1e2430] mb-1">Nguồn / Bài / Trang sách</label>
+          <input id="vocabSource" type="text" placeholder="Ví dụ: Sách Sơ cấp 1 · Bài 2, tr. 34"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button data-close-modal="vocabModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73]">Lưu từ vựng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Link -->
+  <div id="linkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="linkModalTitle" class="text-base font-bold text-[#1e2430]">Thêm link học mới</h3>
+        <button data-close-modal="linkModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="linkForm" class="space-y-3.5">
+        <input type="hidden" id="linkId" />
+        <div>
+          <label for="linkTitle" class="block text-xs font-medium text-[#1e2430] mb-1">Tên tài liệu / Website *</label>
+          <input id="linkTitle" type="text" required placeholder="Ví dụ: Link file nghe kèm sách"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+        </div>
+        <div>
+          <label for="linkUrl" class="block text-xs font-medium text-[#1e2430] mb-1">Đường dẫn (URL) *</label>
+          <input id="linkUrl" type="url" required placeholder="https://..."
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="linkCategory" class="block text-xs font-medium text-[#1e2430] mb-1">Danh mục</label>
+            <select id="linkCategory"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              <option value="Link được tặng">Link được tặng</option>
+              <option value="Giáo trình">Giáo trình</option>
+              <option value="Ngữ pháp">Ngữ pháp</option>
+              <option value="Từ vựng">Từ vựng</option>
+              <option value="Từ điển">Từ điển</option>
+              <option value="Nghe & Nói">Nghe &amp; Nói</option>
+              <option value="TOPIK">TOPIK</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label for="linkStatus" class="block text-xs font-medium text-[#1e2430] mb-1">Trạng thái</label>
+            <select id="linkStatus"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              <option value="active">Đang học</option>
+              <option value="later">Xem sau</option>
+              <option value="done">Đã xong</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="linkStage" class="block text-xs font-medium text-[#1e2430] mb-1">Giai đoạn áp dụng</label>
+          <select id="linkStage"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]"></select>
+        </div>
+        <div>
+          <label for="linkNote" class="block text-xs font-medium text-[#1e2430] mb-1">Ghi chú ngắn</label>
+          <textarea id="linkNote" rows="2" placeholder="Ví dụ: Video hướng dẫn phát âm, mật khẩu (nếu có)..."
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button data-close-modal="linkModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73]">Lưu link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Stage -->
+  <div id="stageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="stageModalTitle" class="text-base font-bold text-[#1e2430]">Thêm giai đoạn mới</h3>
+        <button data-close-modal="stageModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="stageForm" class="space-y-3.5">
+        <input type="hidden" id="stageId" />
+        <div>
+          <label for="stageTitle" class="block text-xs font-medium text-[#1e2430] mb-1">Tên giai đoạn *</label>
+          <input id="stageTitle" type="text" required placeholder="Ví dụ: Chặng 5 · Luyện thi TOPIK"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+        </div>
+        <div>
+          <label for="stageMeta" class="block text-xs font-medium text-[#1e2430] mb-1">Thời gian thoáng &amp; Mục tiêu</label>
+          <input id="stageMeta" type="text" placeholder="Ví dụ: 3–4 tháng · Ôn chắc đề cũ"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button data-close-modal="stageModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73]">Lưu giai đoạn</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Note -->
+  <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="noteModalTitle" class="text-base font-bold text-[#1e2430]">Tạo ghi chú mới</h3>
+        <button data-close-modal="noteModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="noteForm" class="space-y-3.5">
+        <input type="hidden" id="noteId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="noteTitle" class="block text-xs font-medium text-[#1e2430] mb-1">Tiêu đề *</label>
+            <input id="noteTitle" type="text" required placeholder="Ví dụ: Quy tắc nối âm cơ bản"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+          </div>
+          <div>
+            <label for="noteTag" class="block text-xs font-medium text-[#1e2430] mb-1">Nhãn</label>
+            <select id="noteTag"
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              <option value="Ngữ pháp">Ngữ pháp</option>
+              <option value="Từ vựng">Từ vựng</option>
+              <option value="Phát âm">Phát âm</option>
+              <option value="Mẹo học">Mẹo học</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="noteBody" class="block text-xs font-medium text-[#1e2430] mb-1">Nội dung *</label>
+          <textarea id="noteBody" rows="5" required placeholder="Ghi ví dụ tiếng Hàn và nghĩa tiếng Việt..."
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] kr focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button data-close-modal="noteModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73]">Lưu ghi chú</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Dialog -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-sm w-full p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-[#1e2430]">Xác nhận thao tác</h3>
+      <p id="confirmMessage" class="text-sm text-[#647084]"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancel" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
+        <button id="confirmOk" type="button" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#c85a53] text-white hover:bg-[#b14c45]">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: GitHub Gist Auto-Sync -->
+  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-5 h-5 text-[#334e8c]"></i>
+          <h3 class="text-base font-bold text-[#1e2430]">Đồng bộ tự động (GitHub Gist)</h3>
+        </div>
+        <button data-close-modal="syncModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-[#647084] leading-relaxed">
+        Khi bật tính năng này, mỗi lần bạn <strong>tick lộ trình, ôn từ vựng, thêm link hoặc ghi chú</strong> trên máy này, trang sẽ tự đẩy bản mới nhất lên <strong>Gist riêng tư</strong> trên GitHub để máy kia tự kéo về.
+      </p>
+
+      <div id="syncStatusBox" class="text-xs px-3 py-2 rounded-lg bg-[#f4f2ec] text-[#4b5563]">
+        Chưa kết nối đồng bộ.
+      </div>
+
+      <form id="syncForm" class="space-y-3">
+        <div>
+          <label for="syncToken" class="block text-xs font-medium text-[#1e2430] mb-1">GitHub Personal Access Token (chỉ tick quyền <code>gist</code>) *</label>
+          <input id="syncToken" type="password" required placeholder="ghp_... hoặc github_pat_..."
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+        </div>
+        <div>
+          <label for="syncGistId" class="block text-xs font-medium text-[#1e2430] mb-1">Gist ID (để trống nếu muốn tự tạo Gist mới ở máy đầu tiên)</label>
+          <input id="syncGistId" type="text" placeholder="Ví dụ: a1b2c3d4e5f6... (copy từ máy đầu tiên sang máy thứ 2)"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-[#1e2430] cursor-pointer">
+          <input id="syncAuto" type="checkbox" checked class="w-4 h-4 rounded border-[#c7c2b8] text-[#334e8c] focus:ring-[#334e8c]" />
+          <span>Tự động đẩy lên mỗi khi có thay đổi &amp; tự kéo về khi mở trang</span>
+        </label>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73] transition">
+            Lưu &amp; Kết nối
+          </button>
+          <button id="btnPullNow" type="button" class="px-3 py-2 text-xs font-medium rounded-lg border border-[#e6e2da] text-[#1e2430] hover:bg-[#f4f2ec] transition">
+            Kéo về ngay
+          </button>
+          <button id="btnPushNow" type="button" class="px-3 py-2 text-xs font-medium rounded-lg border border-[#e6e2da] text-[#1e2430] hover:bg-[#f4f2ec] transition">
+            Đẩy lên ngay
+          </button>
+          <button id="btnSyncDisconnect" type="button" class="ml-auto px-3 py-2 text-xs font-medium rounded-lg text-[#c85a53] hover:bg-[#fdf0ef] transition">
+            Ngắt kết nối
+          </button>
+        </div>
+      </form>
+
+      <div class="p-3 rounded-xl bg-[#eef2fa] border border-[#d6e0f5] text-[11px] text-[#263a68] space-y-1 leading-relaxed">
+        <p class="font-semibold">Cách lấy Token (chỉ làm 1 lần, mất 1 phút):</p>
+        <p>1. Vào GitHub → ảnh đại diện góc phải → <strong>Settings → Developer settings → Personal access tokens → Tokens (classic)</strong>.</p>
+        <p>2. Nhấn <strong>Generate new token (classic)</strong> → đặt tên, chọn hạn dùng (No expiration nếu muốn tiện) → <strong>chỉ tick ô <code>gist</code></strong> → Generate token và copy lại.</p>
+        <p>3. <strong>Bảo mật:</strong> Tuyệt đối không dán token vào file code up lên GitHub. Chỉ dán vào khung này trên từng máy (nó lưu riêng trong trình duyệt của máy đó thôi).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Gemini AI Settings -->
+  <div id="aiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-[#334e8c]"></i>
+          <h3 class="text-base font-bold text-[#1e2430]">Cài đặt AI hỗ trợ từ vựng (Gemini)</h3>
+        </div>
+        <button data-close-modal="aiModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-[#647084] leading-relaxed">
+        Dán <strong>Gemini API Key</strong> miễn phí của riêng bạn để mỗi khi nhập chữ Latinh hoặc 한글, AI sẽ tự chuyển sang ký tự Hàn, nhận diện <strong>từ loại</strong> (danh từ, động từ, tính từ…), ghi phiên âm tiếng Việt, nghĩa và câu ví dụ.
+      </p>
+      <div id="aiStatusBox" class="text-xs px-3 py-2 rounded-lg bg-[#f4f2ec] text-[#4b5563]">
+        Chưa gắn Gemini API Key.
+      </div>
+      <form id="aiForm" class="space-y-3">
+        <div>
+          <label for="aiApiKey" class="block text-xs font-medium text-[#1e2430] mb-1">Gemini API Key *</label>
+          <input id="aiApiKey" type="password" required placeholder="AIza..."
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73] transition">
+            Lưu API Key
+          </button>
+          <button id="btnClearAiKey" type="button" class="ml-auto px-3 py-2 text-xs font-medium rounded-lg text-[#c85a53] hover:bg-[#fdf0ef] transition">
+            Xóa Key
+          </button>
+        </div>
+      </form>
+      <div class="p-3 rounded-xl bg-[#eef2fa] border border-[#d6e0f5] text-[11px] text-[#263a68] space-y-1 leading-relaxed">
+        <p class="font-semibold">Cách lấy API Key miễn phí:</p>
+        <p>1. Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline font-medium">aistudio.google.com/apikey</a> → đăng nhập Google.</p>
+        <p>2. Nhấn <strong>Create API key</strong> → copy mã bắt đầu bằng <code>AIza...</code> dán vào ô trên.</p>
+        <p>3. <strong>Bảo mật:</strong> Key chỉ lưu riêng trong trình duyệt máy này (<code>localStorage</code>), không bao giờ đẩy lên GitHub hay Gist.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-[#1e2430] text-white text-sm shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'korean_study_notebook_v5';
+    const BOX_INTERVALS_DAYS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
+
+    function todayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysKey(days) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    const DEFAULT_DATA = {
+      dailyGoal: 7,
+      reviewedToday: { date: todayKey(), count: 0 },
+      stages: [
+        {
+          id: 'st-1',
+          title: 'Chặng 1 · Phần 1 Sách Vàng (Hangul & Phát âm chuẩn)',
+          meta: 'Tháng 1–2 (6–8 tuần) · Kết hợp Vikidy & audio kèm sách',
+          tasks: [
+            { id: 't-101', text: 'Thuộc 10 nguyên âm đơn & 11 nguyên âm ghép (tổng 21 nguyên âm, chia đều 2–3 chữ/ngày)', done: false },
+            { id: 't-102', text: 'Thuộc 14 phụ âm đơn & 5 phụ âm kép (tổng 19 phụ âm: phân biệt thường, bật hơi, căng)', done: false },
+            { id: 't-103', text: 'Nắm kỹ quy tắc viết chữ & ghép âm tiết (nguyên âm đứng vs nguyên âm ngang)', done: false },
+            { id: 't-104', text: 'Học kỹ phụ âm cuối (받침 / batchim) và các quy tắc nối âm, biến đổi âm trong sách', done: false },
+            { id: 't-105', text: 'Nghe & đọc nhại trên Vikidy + audio MCPlatform để sửa giọng ngay từ đầu', done: false },
+            { id: 't-106', text: 'Che/bỏ dần dòng phiên âm bồi tiếng Việt từ tuần 3–4 (nhìn thẳng chữ 한글 để đọc)', done: false },
+            { id: 't-107', text: 'Cài bàn phím tiếng Hàn (Dubeolsik) & tự nghe-chép lại vài từ ngắn bằng Hangul', done: false }
+          ]
+        },
+        {
+          id: 'st-2',
+          title: 'Chặng 2 · Phần 2 Sách Vàng (Từ vựng & Giao tiếp chủ đề)',
+          meta: 'Tháng 3–6 (~4 tháng) · Mỗi chủ đề nhai kỹ 1–2 tuần · 5–7 từ/ngày',
+          tasks: [
+            { id: 't-201', text: 'Học chủ đề chào hỏi, làm quen, giới thiệu cơ bản & đọc to hội thoại 3–5 lần', done: false },
+            { id: 't-202', text: 'Học chủ đề thời gian, ngày tháng, số đếm & giá cả (luyện nói đi nói lại)', done: false },
+            { id: 't-203', text: 'Học chủ đề phương hướng, thời tiết, nhà hàng, mua sắm trong Phần 2', done: false },
+            { id: 't-204', text: 'Chép 5–7 từ mới từ đúng chủ đề đang học vào tab Từ vựng (Nhai lại) mỗi ngày', done: false },
+            { id: 't-205', text: 'Ghi chú lại các cấu trúc ngữ pháp căn bản xen kẽ trong sách vào tab Ghi chú nhanh', done: false },
+            { id: 't-206', text: 'Dùng từ điển (Drive được tặng hoặc Naver) tra lại mọi từ đọc còn ngập ngừng', done: false }
+          ]
+        },
+        {
+          id: 'st-3',
+          title: 'Chặng 3 · Nền tảng Sơ cấp bài bản (TOPIK I)',
+          meta: 'Tháng 7–14 (~7–8 tháng) · Chuyển tiếp sang giáo trình có bài tập ngữ pháp',
+          tasks: [
+            { id: 't-301', text: 'Học hệ thống bằng sách Sơ cấp (gợi ý: Tiếng Hàn Tổng hợp 1–2 hoặc Ngữ pháp thông dụng Sơ cấp)', done: false },
+            { id: 't-302', text: 'Nắm chắc tiểu từ (은/는, 이/가, 을/를, 에/에서) & chia đuôi lịch sự (-아요/어요, -습니다/ㅂ니다)', done: false },
+            { id: 't-303', text: 'Học thì quá khứ (-았/었어요), tương lai (-(으)ㄹ 거예요), kính ngữ & các liên từ nối câu', done: false },
+            { id: 't-304', text: 'Nhai đều 5–10 từ/ngày để tích lũy dần lên mốc ~1.500 từ vựng sơ cấp', done: false },
+            { id: 't-305', text: 'Tự kiểm tra nhẹ bằng 1–2 đề TOPIK I cũ để biết chỗ còn hổng (không áp lực điểm)', done: false }
+          ]
+        },
+        {
+          id: 'st-4',
+          title: 'Chặng 4 · Trung cấp 1–2 & Giao tiếp tự nhiên',
+          meta: 'Tháng 15–24+ (~10–12 tháng) · Giữ nhịp 7–10 từ/ngày → ~3.000 từ',
+          tasks: [
+            { id: 't-401', text: 'Lên sách Trung cấp với tốc độ thong thả (1 bài chia 10–14 ngày nếu khó)', done: false },
+            { id: 't-402', text: 'Học định ngữ nâng cao, câu gián tiếp (-다고/냐고/라고 하다) và bị động/sai khiến', done: false },
+            { id: 't-403', text: 'Tập ghi nhớ từ theo gốc Hán-Hàn để đoán nghĩa từ mới nhanh hơn', done: false },
+            { id: 't-404', text: 'Mỗi tuần đọc 1 đoạn ngắn (truyện phân cấp / tin ngắn) rồi tự tóm tắt 2–3 câu', done: false }
+          ]
+        }
+      ],
+      vocab: [
+        {
+          id: 'v-1',
+          word: '안녕하세요',
+          pos: 'Cụm từ / Chào hỏi',
+          pron: 'an-nhơng-ha-sê-yô',
+          topic: 'Chào hỏi & Giao tiếp',
+          meaning: 'Xin chào (lịch sự)',
+          example: '안녕하세요, 저는 베트남 사람이에요.',
+          source: 'Từ mẫu khởi động',
+          box: 1,
+          nextReview: todayKey()
+        },
+        {
+          id: 'v-2',
+          word: '감사합니다',
+          pos: 'Cụm từ / Chào hỏi',
+          pron: 'kam-sa-ham-ni-ta',
+          topic: 'Chào hỏi & Giao tiếp',
+          meaning: 'Cảm ơn (trang trọng)',
+          example: '도와주셔서 감사합니다.',
+          source: 'Từ mẫu khởi động',
+          box: 1,
+          nextReview: todayKey()
+        },
+        {
+          id: 'v-3',
+          word: '공부하다',
+          pos: 'Động từ',
+          pron: 'kông-bu-ha-ta',
+          topic: 'Động từ cơ bản',
+          meaning: 'Học, học tập',
+          example: '매일 한국어를 공부해요.',
+          source: 'Từ mẫu khởi động',
+          box: 1,
+          nextReview: todayKey()
+        },
+        {
+          id: 'v-4',
+          word: '먹다',
+          pos: 'Động từ',
+          pron: 'mơk-ta',
+          topic: 'Động từ cơ bản',
+          meaning: 'Ăn',
+          example: '밥을 먹어요. (Tôi ăn cơm.)',
+          source: 'Từ mẫu khởi động',
+          box: 1,
+          nextReview: todayKey()
+        },
+        {
+          id: 'v-5',
+          word: '가다',
+          pos: 'Động từ',
+          pron: 'ka-ta',
+          topic: 'Động từ cơ bản',
+          meaning: 'Đi',
+          example: '회사에 가요. (Tôi đi làm / đi công ty.)',
+          source: 'Từ mẫu khởi động',
+          box: 1,
+          nextReview: todayKey()
+        },
+        {
+          id: 'v-6',
+          word: '물',
+          pos: 'Danh từ',
+          pron: 'mul',
+          topic: 'Ăn uống & Đời sống',
+          meaning: 'Nước',
+          example: '물 한 잔 주세요. (Cho tôi một ly nước.)',
+          source: 'Từ mẫu khởi động',
+          box: 1,
+          nextReview: todayKey()
+        },
+        {
+          id: 'v-7',
+          word: '시간',
+          pos: 'Danh từ',
+          pron: 'si-kan',
+          topic: 'Thời gian & Số đếm',
+          meaning: 'Thời gian / tiếng đồng hồ',
+          example: '오늘 시간이 있어요? (Hôm nay bạn có rảnh không?)',
+          source: 'Từ mẫu khởi động',
+          box: 1,
+          nextReview: todayKey()
+        }
+      ],
+      links: [
+        {
+          id: 'l-gift-1',
+          title: 'Từ điển tiếng Hàn (Google Drive - Được tặng)',
+          url: 'https://drive.google.com/file/d/1f_J9i_bQONXb8x_fAkO0YYtxsKXin6Tt/view',
+          category: 'Link được tặng',
+          status: 'active',
+          stageId: 'st-1',
+          note: 'File từ điển tiếng Hàn được tặng để tra nhanh khi học sách.'
+        },
+        {
+          id: 'l-gift-2',
+          title: 'Vikidy — Học phát âm tiếng Hàn (Được tặng)',
+          url: 'https://www.vikidy.com/',
+          category: 'Link được tặng',
+          status: 'active',
+          stageId: 'st-1',
+          note: 'Website luyện phát âm tiếng Hàn được tặng, dùng xuyên suốt Chặng 1.'
+        },
+        {
+          id: 'l-1',
+          title: 'Naver Dictionary (Từ điển chuẩn nhất)',
+          url: 'https://dict.naver.com/',
+          category: 'Từ điển',
+          status: 'active',
+          stageId: 'st-1',
+          note: 'Tra nghĩa, nghe phát âm thật và xem câu ví dụ mỗi khi gặp từ mới trong sách.'
+        },
+        {
+          id: 'l-2',
+          title: 'Talk To Me In Korean (TTMIK)',
+          url: 'https://brand.talktomeinkorean.com/',
+          category: 'Giáo trình',
+          status: 'later',
+          stageId: 'st-2',
+          note: 'Xem thêm khi muốn nghe giải thích ngữ pháp nhẹ nhàng kiểu podcast.'
+        },
+        {
+          id: 'l-3',
+          title: 'How to Study Korean',
+          url: 'https://www.howtostudykorean.com/',
+          category: 'Ngữ pháp',
+          status: 'later',
+          stageId: 'st-2',
+          note: 'Tham khảo thêm khi có điểm ngữ pháp trong sách chưa hiểu rõ.'
+        },
+        {
+          id: 'l-4',
+          title: 'Nuri King Sejong Institute (누리 세종학당)',
+          url: 'https://nuri.iksi.or.kr/',
+          category: 'Giáo trình',
+          status: 'later',
+          stageId: 'st-2',
+          note: 'Thư viện điện tử và bài kiểm tra trình độ chính thống từ Học viện King Sejong.'
+        }
+      ],
+      notes: [
+        {
+          id: 'n-1',
+          title: 'Trật tự câu cơ bản (S - O - V)',
+          tag: 'Ngữ pháp',
+          body: 'Tiếng Hàn đặt động từ ở cuối câu:\nChủ ngữ + Tân ngữ + Động từ\nVí dụ: 저는 한국어를 공부해요.\n(Tôi học tiếng Hàn.)',
+          updatedAt: 'Mẫu gợi ý'
+        },
+        {
+          id: 'n-2',
+          title: 'Mẹo đọc nối âm (연음)',
+          tag: 'Phát âm',
+          body: 'Khi âm tiết trước có phụ âm cuối (받침) và âm tiết sau bắt đầu bằng ㅇ (câm), ta đưa phụ âm cuối sang đọc ghép vào âm tiết sau.\nVí dụ: 한국어 → [한구거]\n먹어요 → [머거요]',
+          updatedAt: 'Mẫu gợi ý'
+        }
+      ]
+    };
+
+    const VOCAB_TOPICS = ['Tất cả', 'Chào hỏi & Giao tiếp', 'Động từ cơ bản', 'Ăn uống & Đời sống', 'Thời gian & Số đếm', 'Địa điểm & Di chuyển', 'Mua sắm & Giá cả', 'Khác'];
+    const LINK_CATEGORIES = ['Tất cả', 'Link được tặng', 'Giáo trình', 'Ngữ pháp', 'Từ vựng', 'Từ điển', 'Nghe & Nói', 'TOPIK', 'Khác'];
+    const STATUS_MAP = {
+      active: { label: 'Đang học', cls: 'bg-[#edf6f1] text-[#2f6349] border-[#cce6d8]' },
+      later: { label: 'Xem sau', cls: 'bg-[#eef2fa] text-[#334e8c] border-[#d6e0f5]' },
+      done: { label: 'Đã xong', cls: 'bg-[#f4f2ec] text-[#647084] border-[#e6e2da]' }
+    };
+
+    let state = loadState();
+    let activeTab = 'roadmap';
+    let selectedCategory = 'Tất cả';
+    let confirmCallback = null;
+
+    // Flashcard session state (in-memory)
+    let practiceAllMode = false;
+    let selectedVocabTopic = 'Tất cả';
+    let showPronunciation = true;
+    let currentCardId = null;
+    let isCardFlipped = false;
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function uid(prefix) {
+      return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function normalizeState(parsed) {
+      if (!parsed || typeof parsed !== 'object') return clone(DEFAULT_DATA);
+      return {
+        dailyGoal: Number(parsed.dailyGoal) || 7,
+        reviewedToday: parsed.reviewedToday && parsed.reviewedToday.date === todayKey()
+          ? parsed.reviewedToday
+          : { date: todayKey(), count: 0 },
+        stages: Array.isArray(parsed.stages) ? parsed.stages : clone(DEFAULT_DATA.stages),
+        vocab: Array.isArray(parsed.vocab) ? parsed.vocab : clone(DEFAULT_DATA.vocab),
+        links: Array.isArray(parsed.links) ? parsed.links : clone(DEFAULT_DATA.links),
+        notes: Array.isArray(parsed.notes) ? parsed.notes : clone(DEFAULT_DATA.notes)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const loaded = normalizeState(JSON.parse(raw));
+          // Tự động bổ sung các link được tặng nếu chưa có trong bộ nhớ cũ
+          const giftLinks = DEFAULT_DATA.links.filter(l => l.id.startsWith('l-gift-'));
+          giftLinks.forEach(gl => {
+            if (!loaded.links.some(existing => existing.url === gl.url)) {
+              loaded.links.unshift(clone(gl));
+            }
+          });
+          return loaded;
+        }
+      } catch (e) {
+        // Fallback if storage unavailable
+      }
+      return clone(DEFAULT_DATA);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const ind = document.getElementById('saveIndicator');
+        if (ind) {
+          ind.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#3f7a5c]"></span> Đã lưu cục bộ';
+        }
+      } catch (e) {
+        const ind = document.getElementById('saveIndicator');
+        if (ind) {
+          ind.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-[#c85a53]"></span> Chỉ lưu tạm phiên này';
+        }
+      }
+      if (typeof schedulePushSync === 'function') {
+        schedulePushSync();
+      }
+    }
+
+    function ensureTodayTracker() {
+      if (!state.reviewedToday || state.reviewedToday.date !== todayKey()) {
+        state.reviewedToday = { date: todayKey(), count: 0 };
+      }
+    }
+
+    function getDueVocab() {
+      const today = todayKey();
+      return state.vocab.filter(v => !v.nextReview || v.nextReview <= today);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeUrl(url) {
+      const trimmed = String(url || '').trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      if (trimmed && !/^[a-z]+:/i.test(trimmed)) return 'https://' + trimmed;
+      return '#';
+    }
+
+    function getHostname(url) {
+      try {
+        return new URL(safeUrl(url)).hostname.replace(/^www\./, '');
+      } catch (e) {
+        return url;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function askConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      openModal('confirmModal');
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderStats() {
+      ensureTodayTracker();
+      let totalTasks = 0;
+      let doneTasks = 0;
+      state.stages.forEach(s => {
+        totalTasks += s.tasks.length;
+        doneTasks += s.tasks.filter(t => t.done).length;
+      });
+      const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+      document.getElementById('statPercent').textContent = pct + '%';
+      document.getElementById('statTasks').textContent = `${doneTasks}/${totalTasks}`;
+      document.getElementById('statProgressBar').style.width = pct + '%';
+
+      const dueCount = getDueVocab().length;
+      document.getElementById('statVocabToday').textContent = String(state.reviewedToday.count);
+      document.getElementById('statVocabGoal').textContent = `/ ${state.dailyGoal} lượt`;
+      const dueEl = document.getElementById('statVocabDue');
+      if (dueCount > 0) {
+        dueEl.textContent = `${dueCount} từ đến hạn ôn`;
+        dueEl.className = 'text-[11px] text-[#c85a53] mt-1 font-medium';
+      } else {
+        dueEl.textContent = 'Đã ôn xong hôm nay!';
+        dueEl.className = 'text-[11px] text-[#3f7a5c] mt-1 font-medium';
+      }
+
+      const badge = document.getElementById('dueBadge');
+      if (dueCount > 0) {
+        badge.textContent = String(dueCount);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const activeLinks = state.links.filter(l => l.status === 'active').length;
+      document.getElementById('statLinks').textContent = String(state.links.length);
+      document.getElementById('statLinksActive').textContent = `${activeLinks} đang học`;
+      document.getElementById('statNotes').textContent = String(state.notes.length);
+    }
+
+    function renderRoadmap() {
+      const container = document.getElementById('roadmapList');
+      if (state.stages.length === 0) {
+        container.innerHTML = `
+          <div class="card p-8 text-center text-sm text-[#647084]">
+            Chưa có giai đoạn nào. Nhấn <strong>Thêm giai đoạn</strong> để tạo lộ trình của bạn.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = state.stages.map(stage => {
+        const total = stage.tasks.length;
+        const done = stage.tasks.filter(t => t.done).length;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        const linkedCount = state.links.filter(l => l.stageId === stage.id).length;
+
+        const tasksHtml = stage.tasks.map(task => `
+          <li class="flex items-start gap-3 py-2 px-2 rounded-lg hover:bg-[#faf9f6] group transition">
+            <input type="checkbox" data-action="toggle-task" data-stage="${escapeHtml(stage.id)}" data-task="${escapeHtml(task.id)}"
+              ${task.done ? 'checked' : ''}
+              class="mt-0.5 w-4 h-4 rounded border-[#c7c2b8] text-[#334e8c] focus:ring-[#334e8c] cursor-pointer shrink-0" />
+            <span class="text-sm flex-1 leading-snug kr ${task.done ? 'line-through text-[#8c96a6]' : 'text-[#1e2430]'}">${escapeHtml(task.text)}</span>
+            <button type="button" data-action="delete-task" data-stage="${escapeHtml(stage.id)}" data-task="${escapeHtml(task.id)}"
+              title="Xóa bước này"
+              class="opacity-0 group-hover:opacity-100 focus:opacity-100 text-[#8c96a6] hover:text-[#c85a53] transition p-0.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </li>
+        `).join('');
+
+        return `
+          <article class="card p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <h3 class="font-bold text-[#1e2430] text-base leading-snug">${escapeHtml(stage.title)}</h3>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-[#647084]">
+                  ${stage.meta ? `<span>${escapeHtml(stage.meta)}</span>` : ''}
+                  ${linkedCount > 0 ? `<span class="inline-flex items-center gap-1 text-[#334e8c]"><i data-lucide="link-2" class="w-3 h-3"></i>${linkedCount} link gắn kèm</span>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-xs font-semibold px-2 py-1 rounded-full ${pct === 100 && total > 0 ? 'bg-[#edf6f1] text-[#2f6349]' : 'bg-[#eef2fa] text-[#334e8c]'}">
+                  ${done}/${total} (${pct}%)
+                </span>
+                <button type="button" data-action="edit-stage" data-stage="${escapeHtml(stage.id)}" title="Sửa giai đoạn"
+                  class="p-1.5 rounded-lg text-[#647084] hover:bg-[#f4f2ec] hover:text-[#1e2430] transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="delete-stage" data-stage="${escapeHtml(stage.id)}" title="Xóa giai đoạn"
+                  class="p-1.5 rounded-lg text-[#647084] hover:bg-[#fdf0ef] hover:text-[#c85a53] transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="progress-track h-1.5">
+              <div class="progress-fill h-full" style="width: ${pct}%"></div>
+            </div>
+
+            <ul class="divide-y divide-[#f2efe9]">
+              ${tasksHtml || '<li class="text-xs text-[#8c96a6] py-2">Chưa có mục tiêu nhỏ nào trong giai đoạn này.</li>'}
+            </ul>
+
+            <form data-action="add-task" data-stage="${escapeHtml(stage.id)}" class="flex gap-2 pt-1">
+              <input type="text" name="taskText" placeholder="Thêm bước học mới theo sách của bạn..."
+                class="flex-1 px-3 py-1.5 text-sm rounded-lg border border-[#e6e2da] bg-[#faf9f6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+              <button type="submit" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#334e8c] text-[#334e8c] hover:bg-[#eef2fa] transition whitespace-nowrap">
+                + Thêm bước
+              </button>
+            </form>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderFlashcard() {
+      const due = getDueVocab();
+      const topicFilterFn = v => selectedVocabTopic === 'Tất cả' || (v.topic || 'Khác') === selectedVocabTopic;
+      const pool = (practiceAllMode ? state.vocab : due).filter(topicFilterFn);
+      const counter = document.getElementById('reviewCounter');
+      const practiceBtn = document.getElementById('btnPracticeAll');
+
+      if (practiceAllMode) {
+        counter.textContent = `Chế độ luyện lại (${state.vocab.length} từ)`;
+        counter.className = 'text-xs px-2 py-0.5 rounded-full bg-[#eef2fa] text-[#334e8c] font-medium';
+        practiceBtn.textContent = 'Quay về từ đến hạn';
+      } else {
+        counter.textContent = `${due.length} từ đến hạn`;
+        counter.className = due.length > 0
+          ? 'text-xs px-2 py-0.5 rounded-full bg-[#fdf6e9] text-[#b3741d] font-medium'
+          : 'text-xs px-2 py-0.5 rounded-full bg-[#edf6f1] text-[#2f6349] font-medium';
+        practiceBtn.textContent = 'Luyện lại toàn bộ từ';
+      }
+
+      const area = document.getElementById('flashcardArea');
+      if (state.vocab.length === 0) {
+        area.innerHTML = `<p class="text-sm text-[#647084] text-center py-6">Chưa có từ vựng nào. Nhấn <strong>Thêm từ mới</strong> để chép 5–7 từ từ sách vào đây.</p>`;
+        return;
+      }
+
+      if (pool.length === 0) {
+        area.innerHTML = `
+          <div class="rounded-xl bg-[#edf6f1] border border-[#cce6d8] p-6 text-center space-y-2">
+            <p class="font-semibold text-[#2f6349]">Bạn đã nhai xong hết các từ đến hạn hôm nay rồi!</p>
+            <p class="text-xs text-[#3c6e55]">Nghỉ ngơi giữ sức hoặc thêm 5–7 từ mới từ bài học trong sách. Nhớ quay lại ngày mai để các từ cũ không bay màu nhé.</p>
+          </div>`;
+        currentCardId = null;
+        return;
+      }
+
+      let card = pool.find(v => v.id === currentCardId);
+      if (!card) {
+        card = pool[0];
+        currentCardId = card.id;
+        isCardFlipped = false;
+      }
+
+      const nextIfGood = BOX_INTERVALS_DAYS[Math.min(5, (card.box || 1) + 1)] || 30;
+      const nextIfKeep = BOX_INTERVALS_DAYS[card.box || 1] || 1;
+
+      area.innerHTML = `
+        <div class="flashcard rounded-2xl border-2 border-[#e6e2da] bg-[#faf9f6] p-6 text-center space-y-4">
+          <div class="flex items-center justify-between text-[11px] text-[#647084]">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-white border border-[#e6e2da]">Hộp ${card.box || 1}/5</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#eef2fa] text-[#334e8c]">${escapeHtml(card.topic || 'Khác')}</span>
+              ${card.pos ? `<span class="px-2 py-0.5 rounded-md bg-[#fdf0ef] text-[#b14c45]">${escapeHtml(card.pos)}</span>` : ''}
+            </div>
+            <span>${escapeHtml(card.source || '')}</span>
+          </div>
+
+          <button type="button" id="btnFlipCard" class="w-full py-4 space-y-2 focus:outline-none">
+            <p class="kr text-3xl sm:text-4xl font-bold text-[#1e2430] tracking-tight">${escapeHtml(card.word)}</p>
+            ${showPronunciation && card.pron
+              ? `<p class="text-sm font-medium text-[#647084] tracking-wide">[ ${escapeHtml(card.pron)} ]</p>`
+              : ''
+            }
+            ${isCardFlipped
+              ? `<div class="pt-3 border-t border-[#e6e2da] space-y-1.5">
+                  <p class="text-lg font-semibold text-[#334e8c]">${escapeHtml(card.meaning)}</p>
+                  ${card.example ? `<p class="text-sm text-[#3d4657] kr">${escapeHtml(card.example)}</p>` : ''}
+                </div>`
+              : `<p class="text-xs text-[#8c96a6]">Nhấn vào thẻ để lật xem nghĩa &amp; ví dụ</p>`
+            }
+          </button>
+
+          ${isCardFlipped
+            ? `<div class="grid grid-cols-3 gap-2 pt-1">
+                <button type="button" data-rate="again" data-id="${escapeHtml(card.id)}"
+                  class="px-2.5 py-2.5 rounded-xl bg-[#fdf0ef] border border-[#e6c4c2] text-[#b14c45] text-xs font-semibold hover:bg-[#fae2e0] transition">
+                  Chưa nhớ<br><span class="font-normal opacity-80">Ôn lại (1 ngày)</span>
+                </button>
+                <button type="button" data-rate="keep" data-id="${escapeHtml(card.id)}"
+                  class="px-2.5 py-2.5 rounded-xl bg-[#fdf6e9] border border-[#ebd7b0] text-[#945e13] text-xs font-semibold hover:bg-[#f9ebd0] transition">
+                  Hơi nhớ<br><span class="font-normal opacity-80">Giữ (${nextIfKeep} ngày)</span>
+                </button>
+                <button type="button" data-rate="good" data-id="${escapeHtml(card.id)}"
+                  class="px-2.5 py-2.5 rounded-xl bg-[#edf6f1] border border-[#cce6d8] text-[#2f6349] text-xs font-semibold hover:bg-[#dcf0e5] transition">
+                  Nhớ rõ<br><span class="font-normal opacity-80">Giãn (${nextIfGood} ngày)</span>
+                </button>
+              </div>`
+            : `<button type="button" id="btnShowAnswer"
+                class="w-full sm:w-auto px-6 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+                Xem nghĩa
+              </button>`
+          }
+        </div>
+      `;
+    }
+
+    function renderVocabTopicChips() {
+      const wrap = document.getElementById('vocabTopicChips');
+      if (!wrap) return;
+      // Include any custom topics if present
+      const dynamicTopics = Array.from(new Set(state.vocab.map(v => v.topic || 'Khác')));
+      const allTopics = ['Tất cả', ...Array.from(new Set([...VOCAB_TOPICS.slice(1), ...dynamicTopics]))];
+      wrap.innerHTML = allTopics.map(tp => {
+        const active = selectedVocabTopic === tp;
+        const count = tp === 'Tất cả' ? state.vocab.length : state.vocab.filter(v => (v.topic || 'Khác') === tp).length;
+        if (tp !== 'Tất cả' && count === 0) return '';
+        return `
+          <button type="button" data-vocab-topic="${escapeHtml(tp)}"
+            class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition ${
+              active
+                ? 'bg-[#334e8c] text-white border-[#334e8c]'
+                : 'bg-white text-[#647084] border-[#e6e2da] hover:bg-[#f4f2ec]'
+            }">
+            ${escapeHtml(tp)} <span class="${active ? 'opacity-80' : 'text-[#8c96a6]'}">(${count})</span>
+          </button>`;
+      }).join('');
+    }
+
+    function renderVocabList() {
+      document.getElementById('dailyGoalSelect').value = String(state.dailyGoal);
+      renderVocabTopicChips();
+      const q = document.getElementById('vocabSearch').value.trim().toLowerCase();
+      const filter = document.getElementById('vocabFilter').value;
+      const today = todayKey();
+
+      const filtered = state.vocab.filter(v => {
+        const box = v.box || 1;
+        const isDue = !v.nextReview || v.nextReview <= today;
+        let matchFilter = true;
+        if (filter === 'due') matchFilter = isDue;
+        else if (filter === 'learning') matchFilter = box <= 2;
+        else if (filter === 'familiar') matchFilter = box === 3 || box === 4;
+        else if (filter === 'mastered') matchFilter = box >= 5;
+
+        const matchTopic = selectedVocabTopic === 'Tất cả' || (v.topic || 'Khác') === selectedVocabTopic;
+
+        const matchQ = !q ||
+          v.word.toLowerCase().includes(q) ||
+          (v.pron || '').toLowerCase().includes(q) ||
+          v.meaning.toLowerCase().includes(q) ||
+          (v.topic || '').toLowerCase().includes(q) ||
+          (v.pos || '').toLowerCase().includes(q) ||
+          (v.example || '').toLowerCase().includes(q) ||
+          (v.source || '').toLowerCase().includes(q);
+        return matchFilter && matchTopic && matchQ;
+      });
+
+      const list = document.getElementById('vocabList');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="card p-6 text-center text-sm text-[#647084]">Không có từ vựng nào khớp bộ lọc.</div>`;
+        return;
+      }
+
+      // Group filtered words by topic
+      const groups = new Map();
+      filtered.forEach(v => {
+        const tp = v.topic || 'Khác';
+        if (!groups.has(tp)) groups.set(tp, []);
+        groups.get(tp).push(v);
+      });
+
+      list.innerHTML = Array.from(groups.entries()).map(([tp, items]) => {
+        const cardsHtml = items.map(v => {
+          const box = v.box || 1;
+          const isDue = !v.nextReview || v.nextReview <= today;
+          const boxCls = box >= 5
+            ? 'bg-[#edf6f1] text-[#2f6349] border-[#cce6d8]'
+            : box >= 3
+              ? 'bg-[#eef2fa] text-[#334e8c] border-[#d6e0f5]'
+              : 'bg-[#fdf6e9] text-[#945e13] border-[#ebd7b0]';
+
+          return `
+            <article class="card p-3.5 flex flex-col justify-between gap-2.5 bg-white">
+              <div class="space-y-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="kr font-bold text-base text-[#1e2430]">${escapeHtml(v.word)}</p>
+                    ${v.pron ? `<p class="text-xs text-[#647084]">[ ${escapeHtml(v.pron)} ]</p>` : ''}
+                    <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                      <p class="text-sm text-[#334e8c] font-medium">${escapeHtml(v.meaning)}</p>
+                      ${v.pos ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#fdf0ef] text-[#b14c45]">${escapeHtml(v.pos)}</span>` : ''}
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${boxCls}">
+                    Hộp ${box}/5
+                  </span>
+                </div>
+                ${v.example ? `<p class="text-xs text-[#3d4657] kr pt-1">${escapeHtml(v.example)}</p>` : ''}
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#f2efe9] text-[11px] text-[#8c96a6]">
+                <span class="truncate">
+                  ${isDue ? '<strong class="text-[#c85a53]">Cần ôn hôm nay</strong>' : `Ôn lại: ${escapeHtml(v.nextReview)}`}
+                  ${v.source ? ` · ${escapeHtml(v.source)}` : ''}
+                </span>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" data-action="edit-vocab" data-id="${escapeHtml(v.id)}" title="Sửa từ"
+                    class="p-1.5 rounded-lg text-[#647084] hover:bg-[#f4f2ec] hover:text-[#1e2430]">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" data-action="delete-vocab" data-id="${escapeHtml(v.id)}" title="Xóa từ"
+                    class="p-1.5 rounded-lg text-[#647084] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between px-1">
+              <h3 class="text-sm font-bold text-[#1e2430]">${escapeHtml(tp)}</h3>
+              <span class="text-xs text-[#647084]">${items.length} từ</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryChips() {
+      const wrap = document.getElementById('linkCategoryChips');
+      wrap.innerHTML = LINK_CATEGORIES.map(cat => {
+        const active = selectedCategory === cat;
+        return `
+          <button type="button" data-category="${escapeHtml(cat)}"
+            class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition ${
+              active
+                ? 'bg-[#334e8c] text-white border-[#334e8c]'
+                : 'bg-white text-[#647084] border-[#e6e2da] hover:bg-[#f4f2ec]'
+            }">
+            ${escapeHtml(cat)}
+          </button>`;
+      }).join('');
+    }
+
+    function renderLinks() {
+      renderCategoryChips();
+      const q = document.getElementById('linkSearch').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('linkStatusFilter').value;
+
+      const filtered = state.links.filter(l => {
+        const matchCat = selectedCategory === 'Tất cả' || l.category === selectedCategory;
+        const matchStatus = statusFilter === 'all' || l.status === statusFilter;
+        const matchQ = !q ||
+          l.title.toLowerCase().includes(q) ||
+          (l.note || '').toLowerCase().includes(q) ||
+          (l.url || '').toLowerCase().includes(q);
+        return matchCat && matchStatus && matchQ;
+      });
+
+      const grid = document.getElementById('linksGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 card p-8 text-center text-sm text-[#647084]">
+            Không tìm thấy link nào phù hợp. Thử đổi bộ lọc hoặc nhấn <strong>Thêm link mới</strong>.
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(link => {
+        const st = STATUS_MAP[link.status] || STATUS_MAP.active;
+        const stageObj = state.stages.find(s => s.id === link.stageId);
+        const stageLabel = stageObj ? stageObj.title.split('·')[0].trim() : '';
+
+        return `
+          <article class="card p-4 flex flex-col justify-between gap-3 hover:border-[#cfd6e6] transition">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <a href="${escapeHtml(safeUrl(link.url))}" target="_blank" rel="noopener noreferrer"
+                  class="font-semibold text-[#1e2430] hover:text-[#334e8c] transition text-sm leading-snug inline-flex items-start gap-1.5 group">
+                  <span>${escapeHtml(link.title)}</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 mt-0.5 text-[#8c96a6] group-hover:text-[#334e8c] shrink-0"></i>
+                </a>
+                <button type="button" data-action="cycle-status" data-id="${escapeHtml(link.id)}"
+                  title="Nhấn để đổi trạng thái"
+                  class="text-[11px] font-medium px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${st.cls}">
+                  ${st.label}
+                </button>
+              </div>
+              <p class="text-xs text-[#647084] truncate">${escapeHtml(getHostname(link.url))}</p>
+              ${link.note ? `<p class="text-sm text-[#3d4657] leading-relaxed kr">${escapeHtml(link.note)}</p>` : ''}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#f2efe9]">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-[#f4f2ec] text-[#4b5563]">${escapeHtml(link.category)}</span>
+                ${stageLabel ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-[#eef2fa] text-[#334e8c]">${escapeHtml(stageLabel)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="edit-link" data-id="${escapeHtml(link.id)}" title="Sửa link"
+                  class="p-1.5 rounded-lg text-[#647084] hover:bg-[#f4f2ec] hover:text-[#1e2430]">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="delete-link" data-id="${escapeHtml(link.id)}" title="Xóa link"
+                  class="p-1.5 rounded-lg text-[#647084] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderNotes() {
+      const q = document.getElementById('noteSearch').value.trim().toLowerCase();
+      const filtered = state.notes.filter(n =>
+        !q ||
+        n.title.toLowerCase().includes(q) ||
+        n.body.toLowerCase().includes(q) ||
+        (n.tag || '').toLowerCase().includes(q)
+      );
+
+      const grid = document.getElementById('notesGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 card p-8 text-center text-sm text-[#647084]">
+            Chưa có ghi chú phù hợp. Nhấn <strong>Tạo ghi chú</strong> để lưu kiến thức mới.
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(note => `
+        <article class="card p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-semibold text-sm text-[#1e2430] leading-snug">${escapeHtml(note.title)}</h3>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#fdf0ef] text-[#c85a53] shrink-0">${escapeHtml(note.tag || 'Khác')}</span>
+            </div>
+            <p class="text-sm text-[#3d4657] whitespace-pre-wrap leading-relaxed kr">${escapeHtml(note.body)}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-[#f2efe9]">
+            <span class="text-[11px] text-[#8c96a6]">${escapeHtml(note.updatedAt || '')}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-action="edit-note" data-id="${escapeHtml(note.id)}" title="Sửa ghi chú"
+                class="p-1.5 rounded-lg text-[#647084] hover:bg-[#f4f2ec] hover:text-[#1e2430]">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-action="delete-note" data-id="${escapeHtml(note.id)}" title="Xóa ghi chú"
+                class="p-1.5 rounded-lg text-[#647084] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function populateStageSelect(selectedId) {
+      const sel = document.getElementById('linkStage');
+      sel.innerHTML = '<option value="">— Không gắn giai đoạn —</option>' +
+        state.stages.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)}</option>`).join('');
+      sel.value = selectedId || '';
+    }
+
+    function renderAll() {
+      renderStats();
+      renderRoadmap();
+      renderFlashcard();
+      renderVocabList();
+      renderLinks();
+      renderNotes();
+      refreshIcons();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('text-[#647084]', !isActive);
+      });
+      ['roadmap', 'vocab', 'links', 'notes', 'guide'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      refreshIcons();
+    }
+
+    // Tab clicks
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Close modal handlers
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+    ['vocabModal', 'linkModal', 'stageModal', 'noteModal', 'confirmModal', 'syncModal', 'aiModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // Confirm modal buttons
+    document.getElementById('confirmCancel').addEventListener('click', () => {
+      confirmCallback = null;
+      closeModal('confirmModal');
+    });
+    document.getElementById('confirmOk').addEventListener('click', () => {
+      const cb = confirmCallback;
+      confirmCallback = null;
+      closeModal('confirmModal');
+      if (cb) cb();
+    });
+
+    // Roadmap actions
+    document.getElementById('btnAddStage').addEventListener('click', () => {
+      document.getElementById('stageModalTitle').textContent = 'Thêm giai đoạn mới';
+      document.getElementById('stageId').value = '';
+      document.getElementById('stageTitle').value = '';
+      document.getElementById('stageMeta').value = '';
+      openModal('stageModal');
+    });
+
+    document.getElementById('stageForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('stageId').value;
+      const title = document.getElementById('stageTitle').value.trim();
+      const meta = document.getElementById('stageMeta').value.trim();
+      if (!title) return;
+      if (id) {
+        const s = state.stages.find(x => x.id === id);
+        if (s) { s.title = title; s.meta = meta; }
+        showToast('Đã cập nhật giai đoạn.');
+      } else {
+        state.stages.push({ id: uid('st'), title, meta, tasks: [] });
+        showToast('Đã thêm giai đoạn mới.');
+      }
+      saveState();
+      closeModal('stageModal');
+      renderAll();
+    });
+
+    document.getElementById('roadmapList').addEventListener('change', e => {
+      const el = e.target;
+      if (el.dataset.action === 'toggle-task') {
+        const stage = state.stages.find(s => s.id === el.dataset.stage);
+        const task = stage && stage.tasks.find(t => t.id === el.dataset.task);
+        if (task) {
+          task.done = el.checked;
+          saveState();
+          renderStats();
+          renderRoadmap();
+          refreshIcons();
+        }
+      }
+    });
+
+    document.getElementById('roadmapList').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const stageId = btn.dataset.stage;
+      const taskId = btn.dataset.task;
+
+      if (action === 'delete-task') {
+        const stage = state.stages.find(s => s.id === stageId);
+        if (stage) {
+          stage.tasks = stage.tasks.filter(t => t.id !== taskId);
+          saveState();
+          renderAll();
+          showToast('Đã xóa bước học.');
+        }
+      } else if (action === 'edit-stage') {
+        const stage = state.stages.find(s => s.id === stageId);
+        if (stage) {
+          document.getElementById('stageModalTitle').textContent = 'Sửa giai đoạn';
+          document.getElementById('stageId').value = stage.id;
+          document.getElementById('stageTitle').value = stage.title;
+          document.getElementById('stageMeta').value = stage.meta || '';
+          openModal('stageModal');
+        }
+      } else if (action === 'delete-stage') {
+        const stage = state.stages.find(s => s.id === stageId);
+        if (stage) {
+          askConfirm('Xóa giai đoạn?', `Xóa "${stage.title}" cùng toàn bộ các bước bên trong?`, () => {
+            state.stages = state.stages.filter(s => s.id !== stageId);
+            state.links.forEach(l => { if (l.stageId === stageId) l.stageId = ''; });
+            saveState();
+            renderAll();
+            showToast('Đã xóa giai đoạn.');
+          });
+        }
+      }
+    });
+
+    document.getElementById('roadmapList').addEventListener('submit', e => {
+      const form = e.target.closest('form[data-action="add-task"]');
+      if (!form) return;
+      e.preventDefault();
+      const input = form.querySelector('input[name="taskText"]');
+      const text = input.value.trim();
+      if (!text) return;
+      const stage = state.stages.find(s => s.id === form.dataset.stage);
+      if (stage) {
+        stage.tasks.push({ id: uid('t'), text, done: false });
+        saveState();
+        renderAll();
+        showToast('Đã thêm bước học mới.');
+      }
+    });
+
+    // Vocab actions
+    document.getElementById('dailyGoalSelect').addEventListener('change', e => {
+      state.dailyGoal = Number(e.target.value) || 7;
+      saveState();
+      renderStats();
+      showToast(`Đã đặt mục tiêu ${state.dailyGoal} lượt/ngày.`);
+    });
+
+    document.getElementById('btnPracticeAll').addEventListener('click', () => {
+      practiceAllMode = !practiceAllMode;
+      currentCardId = null;
+      isCardFlipped = false;
+      renderFlashcard();
+    });
+
+    document.getElementById('flashcardArea').addEventListener('click', e => {
+      if (e.target.closest('#btnFlipCard') || e.target.closest('#btnShowAnswer')) {
+        isCardFlipped = !isCardFlipped;
+        renderFlashcard();
+        return;
+      }
+      const rateBtn = e.target.closest('button[data-rate]');
+      if (!rateBtn) return;
+      const id = rateBtn.dataset.id;
+      const rate = rateBtn.dataset.rate;
+      const card = state.vocab.find(v => v.id === id);
+      if (!card) return;
+
+      ensureTodayTracker();
+      state.reviewedToday.count += 1;
+
+      if (rate === 'again') {
+        card.box = 1;
+        card.nextReview = todayKey();
+        // Move to end of list so user sees another card first
+        state.vocab = state.vocab.filter(v => v.id !== id).concat(card);
+        showToast('Đã đưa về Hộp 1 để nhai lại.');
+      } else if (rate === 'keep') {
+        const box = card.box || 1;
+        card.box = box;
+        card.nextReview = addDaysKey(BOX_INTERVALS_DAYS[box] || 1);
+        if (practiceAllMode) {
+          state.vocab = state.vocab.filter(v => v.id !== id).concat(card);
+        }
+        showToast(`Sẽ ôn lại sau ${BOX_INTERVALS_DAYS[box] || 1} ngày.`);
+      } else if (rate === 'good') {
+        const nextBox = Math.min(5, (card.box || 1) + 1);
+        card.box = nextBox;
+        card.nextReview = addDaysKey(BOX_INTERVALS_DAYS[nextBox] || 30);
+        if (practiceAllMode) {
+          state.vocab = state.vocab.filter(v => v.id !== id).concat(card);
+        }
+        showToast(`Lên Hộp ${nextBox}/5 · Ôn lại sau ${BOX_INTERVALS_DAYS[nextBox] || 30} ngày.`);
+      }
+
+      currentCardId = null;
+      isCardFlipped = false;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btnTogglePron').addEventListener('click', () => {
+      showPronunciation = !showPronunciation;
+      document.getElementById('togglePronLabel').textContent = showPronunciation ? 'Ẩn phiên âm' : 'Hiện phiên âm';
+      renderFlashcard();
+    });
+
+    document.getElementById('vocabTopicChips').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-vocab-topic]');
+      if (!btn) return;
+      selectedVocabTopic = btn.dataset.vocabTopic;
+      currentCardId = null;
+      isCardFlipped = false;
+      renderFlashcard();
+      renderVocabList();
+      refreshIcons();
+    });
+
+    document.getElementById('btnAddVocab').addEventListener('click', () => {
+      document.getElementById('vocabModalTitle').textContent = 'Thêm từ vựng mới';
+      document.getElementById('vocabId').value = '';
+      document.getElementById('vocabWord').value = '';
+      document.getElementById('vocabPron').value = '';
+      document.getElementById('vocabPos').value = 'Danh từ';
+      document.getElementById('vocabTopic').value = selectedVocabTopic !== 'Tất cả' ? selectedVocabTopic : 'Chào hỏi & Giao tiếp';
+      document.getElementById('vocabMeaning').value = '';
+      document.getElementById('vocabExample').value = '';
+      document.getElementById('vocabSource').value = '';
+      openModal('vocabModal');
+    });
+
+    document.getElementById('vocabForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('vocabId').value;
+      const word = document.getElementById('vocabWord').value.trim();
+      const pron = document.getElementById('vocabPron').value.trim();
+      const pos = document.getElementById('vocabPos').value || 'Khác';
+      const topic = document.getElementById('vocabTopic').value || 'Khác';
+      const meaning = document.getElementById('vocabMeaning').value.trim();
+      const example = document.getElementById('vocabExample').value.trim();
+      const source = document.getElementById('vocabSource').value.trim();
+      if (!word || !meaning) return;
+
+      if (id) {
+        const v = state.vocab.find(x => x.id === id);
+        if (v) {
+          v.word = word;
+          v.pron = pron;
+          v.pos = pos;
+          v.topic = topic;
+          v.meaning = meaning;
+          v.example = example;
+          v.source = source;
+        }
+        showToast('Đã cập nhật từ vựng.');
+      } else {
+        state.vocab.unshift({
+          id: uid('v'),
+          word,
+          pron,
+          pos,
+          topic,
+          meaning,
+          example,
+          source,
+          box: 1,
+          nextReview: todayKey()
+        });
+        showToast('Đã thêm từ mới vào danh sách nhai hôm nay.');
+      }
+      saveState();
+      closeModal('vocabModal');
+      renderAll();
+    });
+
+    document.getElementById('vocabSearch').addEventListener('input', () => {
+      renderVocabList();
+      refreshIcons();
+    });
+    document.getElementById('vocabFilter').addEventListener('change', () => {
+      renderVocabList();
+      refreshIcons();
+    });
+
+    document.getElementById('vocabList').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const v = state.vocab.find(x => x.id === id);
+      if (!v) return;
+
+      if (btn.dataset.action === 'edit-vocab') {
+        document.getElementById('vocabModalTitle').textContent = 'Sửa từ vựng';
+        document.getElementById('vocabId').value = v.id;
+        document.getElementById('vocabWord').value = v.word;
+        document.getElementById('vocabPron').value = v.pron || '';
+        document.getElementById('vocabPos').value = v.pos || 'Khác';
+        document.getElementById('vocabTopic').value = v.topic || 'Khác';
+        document.getElementById('vocabMeaning').value = v.meaning;
+        document.getElementById('vocabExample').value = v.example || '';
+        document.getElementById('vocabSource').value = v.source || '';
+        openModal('vocabModal');
+      } else if (btn.dataset.action === 'delete-vocab') {
+        askConfirm('Xóa từ vựng?', `Bạn muốn xóa từ "${v.word}"?`, () => {
+          state.vocab = state.vocab.filter(x => x.id !== id);
+          if (currentCardId === id) currentCardId = null;
+          saveState();
+          renderAll();
+          showToast('Đã xóa từ vựng.');
+        });
+      }
+    });
+
+    // Link actions
+    document.getElementById('btnAddLink').addEventListener('click', () => {
+      document.getElementById('linkModalTitle').textContent = 'Thêm link học mới';
+      document.getElementById('linkId').value = '';
+      document.getElementById('linkTitle').value = '';
+      document.getElementById('linkUrl').value = '';
+      document.getElementById('linkCategory').value = 'Link được tặng';
+      document.getElementById('linkStatus').value = 'active';
+      document.getElementById('linkNote').value = '';
+      populateStageSelect('');
+      openModal('linkModal');
+    });
+
+    document.getElementById('linkForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('linkId').value;
+      const payload = {
+        title: document.getElementById('linkTitle').value.trim(),
+        url: safeUrl(document.getElementById('linkUrl').value),
+        category: document.getElementById('linkCategory').value,
+        status: document.getElementById('linkStatus').value,
+        stageId: document.getElementById('linkStage').value,
+        note: document.getElementById('linkNote').value.trim()
+      };
+      if (!payload.title || payload.url === '#') return;
+
+      if (id) {
+        const idx = state.links.findIndex(l => l.id === id);
+        if (idx !== -1) state.links[idx] = { id, ...payload };
+        showToast('Đã cập nhật link.');
+      } else {
+        state.links.unshift({ id: uid('l'), ...payload });
+        showToast('Đã thêm link mới.');
+      }
+      saveState();
+      closeModal('linkModal');
+      renderAll();
+    });
+
+    document.getElementById('linkCategoryChips').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-category]');
+      if (!btn) return;
+      selectedCategory = btn.dataset.category;
+      renderLinks();
+      refreshIcons();
+    });
+    document.getElementById('linkSearch').addEventListener('input', () => {
+      renderLinks();
+      refreshIcons();
+    });
+    document.getElementById('linkStatusFilter').addEventListener('change', () => {
+      renderLinks();
+      refreshIcons();
+    });
+
+    document.getElementById('linksGrid').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const link = state.links.find(l => l.id === id);
+      if (!link) return;
+
+      if (action === 'cycle-status') {
+        const order = ['active', 'later', 'done'];
+        link.status = order[(order.indexOf(link.status) + 1) % order.length];
+        saveState();
+        renderAll();
+      } else if (action === 'edit-link') {
+        document.getElementById('linkModalTitle').textContent = 'Sửa link học';
+        document.getElementById('linkId').value = link.id;
+        document.getElementById('linkTitle').value = link.title;
+        document.getElementById('linkUrl').value = link.url;
+        document.getElementById('linkCategory').value = link.category;
+        document.getElementById('linkStatus').value = link.status;
+        document.getElementById('linkNote').value = link.note || '';
+        populateStageSelect(link.stageId);
+        openModal('linkModal');
+      } else if (action === 'delete-link') {
+        askConfirm('Xóa link này?', `Bạn muốn xóa "${link.title}" khỏi kho tài liệu?`, () => {
+          state.links = state.links.filter(l => l.id !== id);
+          saveState();
+          renderAll();
+          showToast('Đã xóa link.');
+        });
+      }
+    });
+
+    // Note actions
+    document.getElementById('btnAddNote').addEventListener('click', () => {
+      document.getElementById('noteModalTitle').textContent = 'Tạo ghi chú mới';
+      document.getElementById('noteId').value = '';
+      document.getElementById('noteTitle').value = '';
+      document.getElementById('noteTag').value = 'Ngữ pháp';
+      document.getElementById('noteBody').value = '';
+      openModal('noteModal');
+    });
+
+    document.getElementById('noteForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('noteId').value;
+      const nowStr = new Date().toLocaleDateString('vi-VN');
+      const payload = {
+        title: document.getElementById('noteTitle').value.trim(),
+        tag: document.getElementById('noteTag').value,
+        body: document.getElementById('noteBody').value.trim(),
+        updatedAt: 'Cập nhật ' + nowStr
+      };
+      if (!payload.title || !payload.body) return;
+
+      if (id) {
+        const idx = state.notes.findIndex(n => n.id === id);
+        if (idx !== -1) state.notes[idx] = { id, ...payload };
+        showToast('Đã cập nhật ghi chú.');
+      } else {
+        state.notes.unshift({ id: uid('n'), ...payload });
+        showToast('Đã lưu ghi chú mới.');
+      }
+      saveState();
+      closeModal('noteModal');
+      renderAll();
+    });
+
+    document.getElementById('noteSearch').addEventListener('input', () => {
+      renderNotes();
+      refreshIcons();
+    });
+
+    document.getElementById('notesGrid').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const note = state.notes.find(n => n.id === id);
+      if (!note) return;
+
+      if (btn.dataset.action === 'edit-note') {
+        document.getElementById('noteModalTitle').textContent = 'Sửa ghi chú';
+        document.getElementById('noteId').value = note.id;
+        document.getElementById('noteTitle').value = note.title;
+        document.getElementById('noteTag').value = note.tag || 'Khác';
+        document.getElementById('noteBody').value = note.body;
+        openModal('noteModal');
+      } else if (btn.dataset.action === 'delete-note') {
+        askConfirm('Xóa ghi chú?', `Bạn muốn xóa ghi chú "${note.title}"?`, () => {
+          state.notes = state.notes.filter(n => n.id !== id);
+          saveState();
+          renderAll();
+          showToast('Đã xóa ghi chú.');
+        });
+      }
+    });
+
+    // Export / Import / Reset
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'korean-notes-backup.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file korean-notes-backup.json');
+    });
+
+    document.getElementById('inputImport').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.stages) || !Array.isArray(parsed.links) || !Array.isArray(parsed.notes)) {
+            showToast('File JSON không đúng định dạng.');
+            return;
+          }
+          state = normalizeState(parsed);
+          currentCardId = null;
+          isCardFlipped = false;
+          saveState();
+          renderAll();
+          showToast('Đã nhập dữ liệu thành công.');
+        } catch (err) {
+          showToast('Không thể đọc file JSON.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      askConfirm(
+        'Khôi phục dữ liệu mẫu?',
+        'Thao tác này sẽ thay thế dữ liệu hiện tại bằng lộ trình, từ vựng và link mẫu. Nên xuất JSON trước nếu muốn giữ lại.',
+        () => {
+          state = clone(DEFAULT_DATA);
+          currentCardId = null;
+          isCardFlipped = false;
+          practiceAllMode = false;
+          saveState();
+          renderAll();
+          showToast('Đã khôi phục dữ liệu mẫu.');
+        }
+      );
+    });
+
+    // ============================
+    // GitHub Gist Auto-Sync
+    // ============================
+    const SYNC_CFG_KEY = 'korean_study_sync_cfg_v1';
+    const GIST_FILENAME = 'korean-study-notes.json';
+    let syncPushTimer = null;
+    let isSyncing = false;
+
+    function loadSyncCfg() {
+      try {
+        const raw = localStorage.getItem(SYNC_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            token: String(parsed.token || '').trim(),
+            gistId: String(parsed.gistId || '').trim(),
+            auto: parsed.auto !== false,
+            lastSynced: parsed.lastSynced || ''
+          };
+        }
+      } catch (e) {}
+      return { token: '', gistId: '', auto: true, lastSynced: '' };
+    }
+
+    function saveSyncCfg(cfg) {
+      try {
+        localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    let syncCfg = loadSyncCfg();
+
+    function updateSyncUI(statusText, tone) {
+      const dot = document.getElementById('syncDot');
+      const box = document.getElementById('syncStatusBox');
+      const ind = document.getElementById('saveIndicator');
+
+      let dotCls = 'bg-[#8c96a6]';
+      let boxCls = 'bg-[#f4f2ec] text-[#4b5563]';
+      if (tone === 'ok') {
+        dotCls = 'bg-[#3f7a5c]';
+        boxCls = 'bg-[#edf6f1] text-[#2f6349]';
+      } else if (tone === 'busy') {
+        dotCls = 'bg-[#b3741d]';
+        boxCls = 'bg-[#fdf6e9] text-[#945e13]';
+      } else if (tone === 'err') {
+        dotCls = 'bg-[#c85a53]';
+        boxCls = 'bg-[#fdf0ef] text-[#b14c45]';
+      }
+
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full ' + dotCls;
+      if (box) {
+        box.className = 'text-xs px-3 py-2 rounded-lg ' + boxCls;
+        box.textContent = statusText;
+      }
+      if (ind && syncCfg.token && syncCfg.gistId) {
+        ind.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span> ${escapeHtml(statusText)}`;
+      }
+    }
+
+    function refreshSyncForm() {
+      document.getElementById('syncToken').value = syncCfg.token || '';
+      document.getElementById('syncGistId').value = syncCfg.gistId || '';
+      document.getElementById('syncAuto').checked = syncCfg.auto !== false;
+      if (syncCfg.token && syncCfg.gistId) {
+        updateSyncUI(syncCfg.lastSynced ? `Đã kết nối · Đồng bộ lần cuối ${syncCfg.lastSynced}` : 'Đã kết nối GitHub Gist.', 'ok');
+      } else {
+        updateSyncUI('Chưa kết nối đồng bộ.', 'idle');
+      }
+    }
+
+    function nowTimeStr() {
+      return new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+    }
+
+    async function createPrivateGist(token) {
+      const res = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': 'Bearer ' + token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          description: 'Korean Study Notebook Data (Auto-sync)',
+          public: false,
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(state, null, 2)
+            }
+          }
+        })
+      });
+      if (!res.ok) {
+        throw new Error('Không tạo được Gist (kiểm tra lại Token có quyền gist chưa).');
+      }
+      const data = await res.json();
+      return data.id;
+    }
+
+    async function pushToGist(silent) {
+      if (!syncCfg.token || !syncCfg.gistId || isSyncing) return;
+      isSyncing = true;
+      updateSyncUI('Đang đẩy dữ liệu lên Gist...', 'busy');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, {
+          method: 'PATCH',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': 'Bearer ' + syncCfg.token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: {
+              [GIST_FILENAME]: {
+                content: JSON.stringify(state, null, 2)
+              }
+            }
+          })
+        });
+        if (!res.ok) {
+          throw new Error('Không đẩy được lên Gist (HTTP ' + res.status + ').');
+        }
+        syncCfg.lastSynced = nowTimeStr();
+        saveSyncCfg(syncCfg);
+        updateSyncUI(`Đã đồng bộ lúc ${syncCfg.lastSynced}`, 'ok');
+        if (!silent) showToast('Đã đẩy dữ liệu lên GitHub Gist.');
+      } catch (err) {
+        updateSyncUI(err.message || 'Lỗi đồng bộ khi đẩy lên.', 'err');
+        if (!silent) showToast('Lỗi đẩy dữ liệu lên Gist.');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pullFromGist(silent) {
+      if (!syncCfg.token || !syncCfg.gistId || isSyncing) return;
+      isSyncing = true;
+      updateSyncUI('Đang kéo dữ liệu mới nhất...', 'busy');
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncCfg.gistId)}`, {
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': 'Bearer ' + syncCfg.token
+          }
+        });
+        if (!res.ok) {
+          throw new Error('Không kéo được từ Gist (HTTP ' + res.status + ').');
+        }
+        const data = await res.json();
+        const fileObj = data.files && (data.files[GIST_FILENAME] || Object.values(data.files)[0]);
+        if (!fileObj || !fileObj.content) {
+          throw new Error('Gist chưa có file dữ liệu hợp lệ.');
+        }
+        const parsed = JSON.parse(fileObj.content);
+        state = normalizeState(parsed);
+        // Save locally without triggering a redundant push
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        currentCardId = null;
+        isCardFlipped = false;
+        renderAll();
+        syncCfg.lastSynced = nowTimeStr();
+        saveSyncCfg(syncCfg);
+        updateSyncUI(`Đã đồng bộ lúc ${syncCfg.lastSynced}`, 'ok');
+        if (!silent) showToast('Đã kéo dữ liệu mới nhất từ Gist.');
+      } catch (err) {
+        updateSyncUI(err.message || 'Lỗi đồng bộ khi kéo về.', 'err');
+        if (!silent) showToast('Lỗi kéo dữ liệu từ Gist.');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function schedulePushSync() {
+      if (!syncCfg.auto || !syncCfg.token || !syncCfg.gistId) return;
+      if (syncPushTimer) clearTimeout(syncPushTimer);
+      updateSyncUI('Chờ đồng bộ...', 'busy');
+      syncPushTimer = setTimeout(() => {
+        pushToGist(true);
+      }, 1200);
+    }
+
+    document.getElementById('btnSync').addEventListener('click', () => {
+      refreshSyncForm();
+      openModal('syncModal');
+    });
+
+    document.getElementById('syncForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const token = document.getElementById('syncToken').value.trim();
+      let gistId = document.getElementById('syncGistId').value.trim();
+      const auto = document.getElementById('syncAuto').checked;
+      if (!token) return;
+
+      try {
+        if (!gistId) {
+          updateSyncUI('Đang tạo Gist riêng tư mới...', 'busy');
+          gistId = await createPrivateGist(token);
+          document.getElementById('syncGistId').value = gistId;
+          syncCfg = { token, gistId, auto, lastSynced: nowTimeStr() };
+          saveSyncCfg(syncCfg);
+          updateSyncUI(`Đã tạo Gist mới (${gistId}) · Hãy copy mã này sang máy kia!`, 'ok');
+          showToast('Đã tạo Gist riêng tư và kết nối thành công.');
+        } else {
+          syncCfg = { token, gistId, auto, lastSynced: syncCfg.lastSynced || '' };
+          saveSyncCfg(syncCfg);
+          await pullFromGist(false);
+        }
+      } catch (err) {
+        updateSyncUI(err.message || 'Không kết nối được GitHub Gist.', 'err');
+        showToast('Kết nối đồng bộ thất bại.');
+      }
+    });
+
+    document.getElementById('btnPullNow').addEventListener('click', () => {
+      if (!syncCfg.token || !syncCfg.gistId) {
+        showToast('Hãy lưu Token và Gist ID trước.');
+        return;
+      }
+      pullFromGist(false);
+    });
+
+    document.getElementById('btnPushNow').addEventListener('click', () => {
+      if (!syncCfg.token || !syncCfg.gistId) {
+        showToast('Hãy lưu Token và Gist ID trước.');
+        return;
+      }
+      pushToGist(false);
+    });
+
+    document.getElementById('btnSyncDisconnect').addEventListener('click', () => {
+      syncCfg = { token: '', gistId: '', auto: true, lastSynced: '' };
+      saveSyncCfg(syncCfg);
+      refreshSyncForm();
+      showToast('Đã ngắt kết nối đồng bộ trên máy này.');
+    });
+
+    // ============================
+    // Gemini AI Vocabulary Helper
+    // ============================
+    const AI_KEY_STORAGE = 'korean_study_ai_key_v1';
+
+    function loadAiKey() {
+      try {
+        return String(localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveAiKey(key) {
+      try {
+        if (key) localStorage.setItem(AI_KEY_STORAGE, key);
+        else localStorage.removeItem(AI_KEY_STORAGE);
+      } catch (e) {}
+    }
+
+    function refreshAiUI() {
+      const hasKey = Boolean(loadAiKey());
+      const dot = document.getElementById('aiDot');
+      const lbl = document.getElementById('aiBtnLabel');
+      const box = document.getElementById('aiStatusBox');
+      if (dot) dot.className = 'w-1.5 h-1.5 rounded-full ' + (hasKey ? 'bg-[#3f7a5c]' : 'bg-[#8c96a6]');
+      if (lbl) lbl.textContent = hasKey ? 'AI đã sẵn sàng' : 'Cài đặt AI';
+      if (box) {
+        box.className = 'text-xs px-3 py-2 rounded-lg ' + (hasKey ? 'bg-[#edf6f1] text-[#2f6349]' : 'bg-[#f4f2ec] text-[#4b5563]');
+        box.textContent = hasKey ? 'Đã lưu Gemini API Key trên trình duyệt máy này.' : 'Chưa gắn Gemini API Key.';
+      }
+    }
+
+    async function analyzeKoreanWithAI(rawInput) {
+      const key = loadAiKey();
+      if (!key) {
+        refreshAiUI();
+        openModal('aiModal');
+        showToast('Hãy dán Gemini API Key trước để dùng AI nhé.');
+        return null;
+      }
+
+      const prompt = `Bạn là giáo viên tiếng Hàn dạy cho người Việt mới bắt đầu.
+Người học vừa nhập: "${rawInput}" (có thể là chữ Latinh/phiên âm hoặc chữ Hangul, đôi khi kèm nghĩa tiếng Việt).
+Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không giải thích thêm) với các trường:
+{
+  "word": "từ tiếng Hàn chuẩn bằng chữ Hangul (한글)",
+  "pron": "phiên âm tiếng Việt dễ đọc kiểu an-nhơng-ha-sê-yô",
+  "pos": "chọn đúng 1 trong: Danh từ | Động từ | Tính từ | Trạng từ | Cụm từ / Chào hỏi | Tiểu từ / Đuôi câu | Khác",
+  "topic": "chọn đúng 1 trong: Chào hỏi & Giao tiếp | Động từ cơ bản | Ăn uống & Đời sống | Thời gian & Số đếm | Địa điểm & Di chuyển | Mua sắm & Giá cả | Khác",
+  "meaning": "nghĩa tiếng Việt ngắn gọn, dễ hiểu",
+  "example": "1 câu ví dụ ngắn bằng tiếng Hàn kèm dịch tiếng Việt trong ngoặc"
+}`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: 'application/json'
+          }
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error('AI không phản hồi (HTTP ' + res.status + '). Kiểm tra lại API Key.');
+      }
+      const data = await res.json();
+      const rawText = data.candidates && data.candidates[0] && data.candidates[0].content &&
+        data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
+        data.candidates[0].content.parts[0].text;
+      if (!rawText) throw new Error('AI không trả về dữ liệu hợp lệ.');
+
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      return JSON.parse(cleaned);
+    }
+
+    function applyAiResultToModal(info, fallbackInput) {
+      document.getElementById('vocabWord').value = info.word || fallbackInput || '';
+      document.getElementById('vocabPron').value = info.pron || '';
+      document.getElementById('vocabMeaning').value = info.meaning || '';
+      document.getElementById('vocabExample').value = info.example || '';
+      if (info.pos) {
+        const posSel = document.getElementById('vocabPos');
+        if (Array.from(posSel.options).some(o => o.value === info.pos)) posSel.value = info.pos;
+      }
+      if (info.topic) {
+        const topicSel = document.getElementById('vocabTopic');
+        if (Array.from(topicSel.options).some(o => o.value === info.topic)) topicSel.value = info.topic;
+      }
+    }
+
+    document.getElementById('btnOpenAiSettings').addEventListener('click', () => {
+      document.getElementById('aiApiKey').value = loadAiKey();
+      refreshAiUI();
+      openModal('aiModal');
+    });
+
+    document.getElementById('aiForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const key = document.getElementById('aiApiKey').value.trim();
+      if (!key) return;
+      saveAiKey(key);
+      refreshAiUI();
+      closeModal('aiModal');
+      showToast('Đã lưu Gemini API Key.');
+    });
+
+    document.getElementById('btnClearAiKey').addEventListener('click', () => {
+      saveAiKey('');
+      document.getElementById('aiApiKey').value = '';
+      refreshAiUI();
+      showToast('Đã xóa API Key khỏi trình duyệt.');
+    });
+
+    document.getElementById('btnQuickManual').addEventListener('click', () => {
+      const val = document.getElementById('quickVocabInput').value.trim();
+      document.getElementById('vocabModalTitle').textContent = 'Thêm từ vựng mới';
+      document.getElementById('vocabId').value = '';
+      document.getElementById('vocabWord').value = val;
+      document.getElementById('vocabPron').value = '';
+      document.getElementById('vocabPos').value = 'Danh từ';
+      document.getElementById('vocabTopic').value = selectedVocabTopic !== 'Tất cả' ? selectedVocabTopic : 'Chào hỏi & Giao tiếp';
+      document.getElementById('vocabMeaning').value = '';
+      document.getElementById('vocabExample').value = '';
+      document.getElementById('vocabSource').value = 'Tự ghi nhanh';
+      openModal('vocabModal');
+    });
+
+    document.getElementById('btnQuickAi').addEventListener('click', async () => {
+      const inputEl = document.getElementById('quickVocabInput');
+      const val = inputEl.value.trim();
+      if (!val) {
+        showToast('Nhập 1 từ tiếng Hàn hoặc chữ Latinh trước nhé.');
+        inputEl.focus();
+        return;
+      }
+      const btn = document.getElementById('btnQuickAi');
+      const lbl = document.getElementById('quickAiLabel');
+      btn.disabled = true;
+      lbl.textContent = 'Đang phân tích...';
+      try {
+        const info = await analyzeKoreanWithAI(val);
+        if (info) {
+          document.getElementById('vocabModalTitle').textContent = 'Kiểm tra & lưu từ AI vừa phân tích';
+          document.getElementById('vocabId').value = '';
+          document.getElementById('vocabSource').value = 'AI phân tích';
+          applyAiResultToModal(info, val);
+          inputEl.value = '';
+          openModal('vocabModal');
+        }
+      } catch (err) {
+        showToast(err.message || 'Lỗi khi gọi AI.');
+      } finally {
+        btn.disabled = false;
+        lbl.textContent = 'AI phân tích & điền';
+      }
+    });
+
+    document.getElementById('quickVocabInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (loadAiKey()) document.getElementById('btnQuickAi').click();
+        else document.getElementById('btnQuickManual').click();
+      }
+    });
+
+    document.getElementById('btnModalAiFill').addEventListener('click', async () => {
+      const raw = document.getElementById('vocabWord').value.trim();
+      if (!raw) {
+        showToast('Nhập từ (Latinh hoặc 한글) vào ô đầu tiên trước nhé.');
+        return;
+      }
+      const btn = document.getElementById('btnModalAiFill');
+      btn.disabled = true;
+      btn.textContent = 'Đang điền...';
+      try {
+        const info = await analyzeKoreanWithAI(raw);
+        if (info) {
+          applyAiResultToModal(info, raw);
+          showToast('AI đã điền xong, bạn kiểm tra lại rồi bấm Lưu nhé.');
+        }
+      } catch (err) {
+        showToast(err.message || 'Lỗi khi gọi AI.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-3 h-3"></i> AI tự điền';
+        refreshIcons();
+      }
+    });
+
+    refreshAiUI();
+
+    // Init
+    renderAll();
+    if (syncCfg.auto && syncCfg.token && syncCfg.gistId) {
+      pullFromGist(true);
+    }
+  </script>
+</body>
+</html>
