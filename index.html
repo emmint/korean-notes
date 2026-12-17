@@ -668,11 +668,17 @@
             <select id="vocabTopic"
               class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]">
               <option value="Chào hỏi & Giao tiếp">Chào hỏi &amp; Giao tiếp</option>
-              <option value="Động từ cơ bản">Động từ cơ bản</option>
-              <option value="Ăn uống & Đời sống">Ăn uống &amp; Đời sống</option>
-              <option value="Thời gian & Số đếm">Thời gian &amp; Số đếm</option>
-              <option value="Địa điểm & Di chuyển">Địa điểm &amp; Di chuyển</option>
+              <option value="Gia đình & Xưng hô">Gia đình &amp; Xưng hô</option>
+              <option value="Bản thân & Nghề nghiệp">Bản thân &amp; Nghề nghiệp</option>
+              <option value="Số đếm & Thời gian">Số đếm &amp; Thời gian</option>
+              <option value="Ăn uống">Ăn uống</option>
               <option value="Mua sắm & Giá cả">Mua sắm &amp; Giá cả</option>
+              <option value="Địa điểm & Di chuyển">Địa điểm &amp; Di chuyển</option>
+              <option value="Nhà cửa & Đồ vật">Nhà cửa &amp; Đồ vật</option>
+              <option value="Học tập & Công việc">Học tập &amp; Công việc</option>
+              <option value="Thời tiết & Sức khỏe">Thời tiết &amp; Sức khỏe</option>
+              <option value="Động từ & Hành động">Động từ &amp; Hành động</option>
+              <option value="Tính từ & Miêu tả">Tính từ &amp; Miêu tả</option>
               <option value="Khác">Khác</option>
             </select>
           </div>
@@ -1228,7 +1234,22 @@
       ]
     };
 
-    const VOCAB_TOPICS = ['Tất cả', 'Chào hỏi & Giao tiếp', 'Động từ cơ bản', 'Ăn uống & Đời sống', 'Thời gian & Số đếm', 'Địa điểm & Di chuyển', 'Mua sắm & Giá cả', 'Khác'];
+    const VOCAB_TOPICS = [
+      'Tất cả',
+      'Chào hỏi & Giao tiếp',
+      'Gia đình & Xưng hô',
+      'Bản thân & Nghề nghiệp',
+      'Số đếm & Thời gian',
+      'Ăn uống',
+      'Mua sắm & Giá cả',
+      'Địa điểm & Di chuyển',
+      'Nhà cửa & Đồ vật',
+      'Học tập & Công việc',
+      'Thời tiết & Sức khỏe',
+      'Động từ & Hành động',
+      'Tính từ & Miêu tả',
+      'Khác'
+    ];
     const LINK_CATEGORIES = ['Tất cả', 'Link được tặng', 'Giáo trình', 'Ngữ pháp', 'Từ vựng', 'Từ điển', 'Nghe & Nói', 'TOPIK', 'Khác'];
     const STATUS_MAP = {
       active: { label: 'Đang học', cls: 'bg-[#edf6f1] text-[#2f6349] border-[#cce6d8]' },
@@ -2757,9 +2778,9 @@ ${hintLine}
 Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không giải thích thêm) với các trường:
 {
   "word": "từ tiếng Hàn chuẩn bằng chữ Hangul (한글), ví dụ u yu -> 우유",
-  "pron": "phiên âm tiếng Việt dễ đọc kiểu u-yu, an-nhơng-ha-sê-yô",
+  "pron": "phiên âm tiếng Việt dễ đọc kiểu u-yu, an-nyeong-ha-se-yo",
   "pos": "chọn đúng 1 trong: Danh từ | Động từ | Tính từ | Trạng từ | Cụm từ / Chào hỏi | Tiểu từ / Đuôi câu | Khác",
-  "topic": "chọn đúng 1 trong: Chào hỏi & Giao tiếp | Động từ cơ bản | Ăn uống & Đời sống | Thời gian & Số đếm | Địa điểm & Di chuyển | Mua sắm & Giá cả | Khác",
+  "topic": "BẮT BUỘC phân loại nhất quán theo nghĩa cốt lõi của từ, chọn đúng 1 trong: Chào hỏi & Giao tiếp | Gia đình & Xưng hô | Bản thân & Nghề nghiệp | Số đếm & Thời gian | Ăn uống | Mua sắm & Giá cả | Địa điểm & Di chuyển | Nhà cửa & Đồ vật | Học tập & Công việc | Thời tiết & Sức khỏe | Động từ & Hành động | Tính từ & Miêu tả | Khác (ví dụ: bố mẹ/anh chị em/ông bà/xưng hô -> luôn là Gia đình & Xưng hô; đồ ăn/uống -> luôn là Ăn uống)",
   "meaning": "nghĩa tiếng Việt ngắn gọn, dễ hiểu",
   "example": "1 câu ví dụ ngắn bằng tiếng Hàn kèm dịch tiếng Việt trong ngoặc"
 }`;
@@ -2898,9 +2919,54 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
     // ============================
     // Study Timer, Streak & Freeze (+2/week cumulative)
     // ============================
+    const TIMER_STORAGE_KEY = 'korean_study_timer_v1';
     let timerInterval = null;
     let timerRunning = false;
+    let timerStartedAt = null; // ms timestamp when current run started
+    let timerBaseSec = 0;      // accumulated seconds before current run
     let sessionSeconds = 0;
+
+    function loadTimerState() {
+      try {
+        const raw = localStorage.getItem(TIMER_STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          timerBaseSec = Math.max(0, Number(p.baseSec) || 0);
+          timerStartedAt = p.running && Number(p.startedAt) ? Number(p.startedAt) : null;
+          timerRunning = Boolean(p.running && timerStartedAt);
+        }
+      } catch (e) {}
+      syncElapsedSeconds();
+    }
+
+    function saveTimerState() {
+      try {
+        localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify({
+          running: timerRunning,
+          startedAt: timerStartedAt,
+          baseSec: timerBaseSec
+        }));
+      } catch (e) {}
+    }
+
+    function syncElapsedSeconds() {
+      if (timerRunning && timerStartedAt) {
+        sessionSeconds = timerBaseSec + Math.max(0, Math.floor((Date.now() - timerStartedAt) / 1000));
+      } else {
+        sessionSeconds = timerBaseSec;
+      }
+      return sessionSeconds;
+    }
+
+    function startTimerTicker() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const sec = syncElapsedSeconds();
+        const disp = document.getElementById('timerDisplay');
+        if (disp) disp.textContent = formatHMS(sec);
+        if (sec % 30 === 0) renderTimerSection();
+      }, 1000);
+    }
 
     function getIsoWeekKey(dateObj) {
       const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
@@ -3150,35 +3216,49 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
 
     document.getElementById('btnTimerToggle').addEventListener('click', () => {
       if (timerRunning) {
+        syncElapsedSeconds();
+        timerBaseSec = sessionSeconds;
+        timerStartedAt = null;
         timerRunning = false;
         if (timerInterval) clearInterval(timerInterval);
         timerInterval = null;
       } else {
         timerRunning = true;
-        if (timerInterval) clearInterval(timerInterval);
-        timerInterval = setInterval(() => {
-          sessionSeconds += 1;
-          document.getElementById('timerDisplay').textContent = formatHMS(sessionSeconds);
-          if (sessionSeconds % 60 === 0) renderTimerSection();
-        }, 1000);
+        timerStartedAt = Date.now();
+        startTimerTicker();
       }
+      saveTimerState();
       renderTimerSection();
       refreshIcons();
     });
 
     document.getElementById('btnTimerSaveReset').addEventListener('click', () => {
+      syncElapsedSeconds();
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = null;
       timerRunning = false;
+      timerStartedAt = null;
       const mins = Math.round(sessionSeconds / 60);
       if (mins <= 0 && sessionSeconds < 30) {
+        saveTimerState();
         showToast('Chưa đủ 1 phút để lưu phiên.');
         renderTimerSection();
         refreshIcons();
         return;
       }
+      timerBaseSec = 0;
       sessionSeconds = 0;
+      saveTimerState();
       addMinutesToToday(Math.max(1, mins));
+    });
+
+    // Keep timer accurate when switching tabs / returning from background
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && timerRunning) {
+        syncElapsedSeconds();
+        renderTimerSection();
+        refreshIcons();
+      }
     });
 
     document.querySelectorAll('[data-add-mins]').forEach(btn => {
@@ -3357,6 +3437,10 @@ Trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown):
       }
     });
 
+    loadTimerState();
+    if (timerRunning) {
+      startTimerTicker();
+    }
     grantWeeklyFreezesIfNeeded();
     refreshAiUI();
 
