@@ -11,55 +11,111 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #faf9f6;
-      --surface: #ffffff;
-      --ink: #1e2430;
-      --muted: #647084;
-      --line: #e6e2da;
-      --accent: #334e8c;
-      --accent-soft: #eef2fa;
-      --rose: #c85a53;
-      --rose-soft: #fdf0ef;
-      --sage: #3f7a5c;
-      --sage-soft: #edf6f1;
-      --amber: #b3741d;
-      --amber-soft: #fdf6e9;
+      --bg: #eef6fd;
+      --surface: rgba(255, 255, 255, 0.94);
+      --ink: #17304d;
+      --muted: #54708f;
+      --line: #cfe2f5;
+      --accent: #2b7cc2;
+      --accent-dark: #1f64a1;
+      --accent-soft: #e3f1fd;
+      --rose: #c96268;
+      --rose-soft: #fdeff1;
+      --sage: #2e8468;
+      --sage-soft: #e8f7f1;
+      --amber: #c07b1c;
+      --amber-soft: #fff6e6;
     }
     body {
       font-family: 'Inter', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
+      background-color: #eef6fd;
+      background-image:
+        radial-gradient(at 8% 4%, rgba(154, 208, 250, 0.42) 0px, transparent 48%),
+        radial-gradient(at 92% 10%, rgba(186, 226, 255, 0.5) 0px, transparent 45%),
+        radial-gradient(at 78% 88%, rgba(169, 217, 252, 0.35) 0px, transparent 45%),
+        linear-gradient(180deg, #edf6fe 0%, #f6fbff 55%, #eaf4fd 100%);
+      background-attachment: fixed;
     }
     .kr {
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
     }
+    .sky-header {
+      background: linear-gradient(135deg, rgba(217, 237, 253, 0.92) 0%, rgba(242, 249, 255, 0.94) 58%, rgba(223, 240, 254, 0.92) 100%);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #c6def5;
+      box-shadow: 0 2px 14px rgba(43, 124, 194, 0.08);
+    }
+    .logo-badge {
+      background: linear-gradient(135deg, #4da3e8 0%, #2b7cc2 100%);
+      box-shadow: 0 4px 12px rgba(43, 124, 194, 0.28);
+    }
     .tab-btn {
       position: relative;
-      transition: color 0.15s ease, background-color 0.15s ease;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:not(.active):hover {
+      background-color: rgba(255, 255, 255, 0.78);
+      color: var(--accent);
     }
     .tab-btn.active {
-      color: var(--accent);
-      background-color: var(--accent-soft);
+      color: #ffffff;
+      background: linear-gradient(135deg, #499ee3 0%, #2b7cc2 100%);
       font-weight: 600;
+      box-shadow: 0 3px 10px rgba(43, 124, 194, 0.24);
+    }
+    .tab-btn.active #streakBadge,
+    .tab-btn.active #dueBadge {
+      background: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(43, 124, 194, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover {
+      border-color: #b4d4f2;
+      box-shadow: 0 6px 20px rgba(43, 124, 194, 0.10);
+    }
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #7ec2f8, #2b7cc2);
+      opacity: 0.75;
+    }
+    .stat-card.amber::before {
+      background: linear-gradient(90deg, #f6c978, #d98e2b);
+    }
+    .stat-card.mint::before {
+      background: linear-gradient(90deg, #6fd1af, #2e8468);
+    }
+    .stat-card.rose::before {
+      background: linear-gradient(90deg, #f2a1a8, #c96268);
     }
     .progress-track {
-      background: #ece9e2;
+      background: #dcebf9;
       border-radius: 999px;
       overflow: hidden;
     }
     .progress-fill {
-      background: var(--accent);
+      background: linear-gradient(90deg, #68b5f5 0%, #2b7cc2 100%);
       transition: width 0.25s ease;
     }
     .modal-backdrop {
-      background: rgba(20, 26, 38, 0.45);
-      backdrop-filter: blur(2px);
+      background: rgba(20, 48, 77, 0.38);
+      backdrop-filter: blur(3px);
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -69,49 +125,73 @@
       scrollbar-width: none;
     }
     .flashcard {
+      background: linear-gradient(155deg, #ffffff 0%, #eff7ff 65%, #e3f1fd 100%);
+      border: 1.5px solid #c3dcf5;
+      box-shadow: 0 8px 24px rgba(43, 124, 194, 0.10);
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .flashcard:hover {
-      border-color: #c7d1e6;
+      border-color: #8bc1f0;
+    }
+    .sky-footer {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #cfe2f5;
+    }
+    .decor-cloud {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      border-radius: 999px;
+      filter: blur(42px);
+      opacity: 0.45;
+    }
+    main, header, footer {
+      position: relative;
+      z-index: 1;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <!-- Decorative soft sky shapes -->
+  <div class="decor-cloud w-72 h-72 bg-[#a8d8ff] -top-20 -left-16"></div>
+  <div class="decor-cloud w-80 h-80 bg-[#bde2ff] top-36 -right-24"></div>
+  <div class="decor-cloud w-64 h-64 bg-[#c5e5ff] bottom-10 left-1/4"></div>
+
   <!-- Header -->
-  <header class="bg-white border-b border-[#e6e2da] sticky top-0 z-30">
+  <header class="sky-header sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-[#334e8c] text-white flex items-center justify-center font-bold text-lg kr shrink-0">
+        <div class="w-10 h-10 rounded-xl logo-badge text-white flex items-center justify-center font-bold text-lg kr shrink-0">
           한
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#1e2430] truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#17304d] truncate flex items-center gap-2">
             <span class="kr">한국어 노트</span> · Sổ tay tự học tiếng Hàn
           </h1>
-          <p class="text-xs text-[#647084] hidden sm:block">Học chậm mà chắc bằng sách · Nhai lại từ vựng mỗi ngày</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="btnSync" type="button" title="Đồng bộ tự động giữa máy tính & điện thoại qua GitHub Gist"
-          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border border-[#d6e0f5] bg-[#eef2fa] text-[#334e8c] hover:bg-[#e1e8f7] transition">
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border border-[#c5dff6] bg-[#e5f2fd] text-[#2b7cc2] hover:bg-[#e1e8f7] transition">
           <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-[#8c96a6]"></span>
           <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Đồng bộ</span>
         </button>
         <button id="btnExport" type="button" title="Xuất dữ liệu JSON để sao lưu"
-          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border border-[#e6e2da] text-[#1e2430] hover:bg-[#f4f2ec] transition">
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border border-[#cfe2f5] text-[#17304d] hover:bg-[#eaf4fd] transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Xuất JSON</span>
         </button>
         <label title="Nhập dữ liệu từ file JSON"
-          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border border-[#e6e2da] text-[#1e2430] hover:bg-[#f4f2ec] transition cursor-pointer">
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border border-[#cfe2f5] text-[#17304d] hover:bg-[#eaf4fd] transition cursor-pointer">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Nhập JSON</span>
           <input id="inputImport" type="file" accept="application/json,.json" class="hidden" />
         </label>
         <button id="btnReset" type="button" title="Khôi phục dữ liệu mẫu"
-          class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#e6e2da] text-[#647084] hover:text-[#c85a53] hover:border-[#e6c4c2] hover:bg-[#fdf0ef] transition">
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#cfe2f5] text-[#54708f] hover:text-[#c85a53] hover:border-[#e6c4c2] hover:bg-[#fdf0ef] transition">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
         </button>
       </div>
@@ -124,22 +204,23 @@
           <i data-lucide="map" class="w-4 h-4"></i>
           Lộ trình tự học
         </button>
-        <button data-tab="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#647084] hover:bg-[#f4f2ec] whitespace-nowrap">
+        <button data-tab="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
           <i data-lucide="repeat" class="w-4 h-4"></i>
           Từ vựng (Nhai lại)
           <span id="dueBadge" class="hidden text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-[#c85a53] text-white">0</span>
         </button>
-        <button data-tab="links" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#647084] hover:bg-[#f4f2ec] whitespace-nowrap">
+        <button data-tab="links" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
           <i data-lucide="bookmark" class="w-4 h-4"></i>
           Kho link
         </button>
-        <button data-tab="notes" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#647084] hover:bg-[#f4f2ec] whitespace-nowrap">
-          <i data-lucide="sticky-note" class="w-4 h-4"></i>
-          Ghi chú nhanh
+        <button data-tab="timer" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+          <i data-lucide="flame" class="w-4 h-4"></i>
+          Chuỗi &amp; Giờ học
+          <span id="streakBadge" class="hidden text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-[#fdf6e9] text-[#b3741d]">0</span>
         </button>
-        <button data-tab="guide" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#647084] hover:bg-[#f4f2ec] whitespace-nowrap">
-          <i data-lucide="github" class="w-4 h-4"></i>
-          Cách up GitHub
+        <button data-tab="notes" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+          <i data-lucide="sticky-note" class="w-4 h-4"></i>
+          Ngữ pháp &amp; Ghi chú
         </button>
       </nav>
     </div>
@@ -149,28 +230,28 @@
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
     <!-- Summary Strip -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-      <div class="card p-4 flex items-center justify-between gap-2">
+      <div class="card stat-card p-4 flex items-center justify-between gap-2">
         <div class="min-w-0 flex-1">
-          <p class="text-xs font-medium text-[#647084]">Tiến độ lộ trình</p>
+          <p class="text-xs font-medium text-[#54708f]">Tiến độ lộ trình</p>
           <div class="flex items-baseline gap-1.5 mt-1">
-            <span id="statPercent" class="text-xl sm:text-2xl font-bold text-[#1e2430]">0%</span>
-            <span id="statTasks" class="text-xs text-[#647084]">0/0</span>
+            <span id="statPercent" class="text-xl sm:text-2xl font-bold text-[#17304d]">0%</span>
+            <span id="statTasks" class="text-xs text-[#54708f]">0/0</span>
           </div>
           <div class="progress-track h-1.5 mt-2">
             <div id="statProgressBar" class="progress-fill h-full" style="width: 0%"></div>
           </div>
         </div>
-        <div class="w-9 h-9 rounded-xl bg-[#eef2fa] text-[#334e8c] flex items-center justify-center shrink-0 hidden sm:flex">
+        <div class="w-9 h-9 rounded-xl bg-[#e5f2fd] text-[#2b7cc2] flex items-center justify-center shrink-0 hidden sm:flex">
           <i data-lucide="target" class="w-4 h-4"></i>
         </div>
       </div>
 
-      <div class="card p-4 flex items-center justify-between gap-2">
+      <div class="card stat-card amber p-4 flex items-center justify-between gap-2">
         <div class="min-w-0 flex-1">
-          <p class="text-xs font-medium text-[#647084]">Nhai từ hôm nay</p>
+          <p class="text-xs font-medium text-[#54708f]">Nhai từ hôm nay</p>
           <div class="flex items-baseline gap-1.5 mt-1">
-            <span id="statVocabToday" class="text-xl sm:text-2xl font-bold text-[#1e2430]">0</span>
-            <span id="statVocabGoal" class="text-xs text-[#647084]">/ 7 từ</span>
+            <span id="statVocabToday" class="text-xl sm:text-2xl font-bold text-[#17304d]">0</span>
+            <span id="statVocabGoal" class="text-xs text-[#54708f]">/ 7 từ</span>
           </div>
           <p id="statVocabDue" class="text-[11px] text-[#c85a53] mt-1 font-medium">0 từ đến hạn ôn</p>
         </div>
@@ -179,11 +260,11 @@
         </div>
       </div>
 
-      <div class="card p-4 flex items-center justify-between gap-2">
+      <div class="card stat-card mint p-4 flex items-center justify-between gap-2">
         <div>
-          <p class="text-xs font-medium text-[#647084]">Link tài liệu</p>
+          <p class="text-xs font-medium text-[#54708f]">Link tài liệu</p>
           <div class="flex items-baseline gap-1.5 mt-1">
-            <span id="statLinks" class="text-xl sm:text-2xl font-bold text-[#1e2430]">0</span>
+            <span id="statLinks" class="text-xl sm:text-2xl font-bold text-[#17304d]">0</span>
             <span id="statLinksActive" class="text-xs text-[#3f7a5c] font-medium">0 đang học</span>
           </div>
         </div>
@@ -192,16 +273,17 @@
         </div>
       </div>
 
-      <div class="card p-4 flex items-center justify-between gap-2">
-        <div>
-          <p class="text-xs font-medium text-[#647084]">Ghi chú cá nhân</p>
+      <div class="card stat-card rose p-4 flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-medium text-[#54708f]">Chuỗi &amp; Giờ học</p>
           <div class="flex items-baseline gap-1.5 mt-1">
-            <span id="statNotes" class="text-xl sm:text-2xl font-bold text-[#1e2430]">0</span>
-            <span class="text-xs text-[#647084]">đã lưu</span>
+            <span id="statStreak" class="text-xl sm:text-2xl font-bold text-[#17304d]">0</span>
+            <span id="statStreakUnit" class="text-xs text-[#54708f]">ngày · 0 vé giữ</span>
           </div>
+          <p id="statMinutesToday" class="text-[11px] text-[#2b7cc2] mt-1 font-medium">Hôm nay: 0 / 60 phút</p>
         </div>
         <div class="w-9 h-9 rounded-xl bg-[#fdf0ef] text-[#c85a53] flex items-center justify-center shrink-0 hidden sm:flex">
-          <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+          <i data-lucide="flame" class="w-4 h-4"></i>
         </div>
       </div>
     </section>
@@ -210,29 +292,13 @@
     <section id="tab-roadmap" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-[#1e2430]">Lộ trình tự học bằng sách (Chậm mà chắc · ~2 năm)</h2>
-          <p class="text-sm text-[#647084]">Thiết kế thoáng cho người tự học: ~45–60 phút/ngày, ưu tiên nhớ sâu hơn chạy nhanh.</p>
+          <h2 class="text-lg font-bold text-[#17304d]">Lộ trình tự học bằng sách (Chậm mà chắc · ~2 năm)</h2>
         </div>
         <button id="btnAddStage" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2b7cc2] text-white text-sm font-medium hover:bg-[#1f64a1] transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           Thêm giai đoạn
         </button>
-      </div>
-
-      <!-- Daily Routine Hint -->
-      <div class="card p-4 bg-[#eef2fa]/60 border-[#d6e0f5] flex flex-col sm:flex-row sm:items-center gap-3 text-sm">
-        <div class="w-9 h-9 rounded-xl bg-white text-[#334e8c] border border-[#d6e0f5] flex items-center justify-center shrink-0">
-          <i data-lucide="clock" class="w-4 h-4"></i>
-        </div>
-        <div class="space-y-0.5">
-          <p class="font-semibold text-[#263a68]">Nhịp học mỗi ngày gợi ý (~45–60 phút, không áp lực)</p>
-          <p class="text-xs sm:text-sm text-[#3c4d73]">
-            <strong>15 phút</strong> nhai 5–7 từ mới &amp; ôn từ cũ (tab <em>Từ vựng</em>) →
-            <strong>25 phút</strong> đọc &amp; làm bài trong sách (1 bài chia làm 7–10 ngày cho ngấm) →
-            <strong>10–15 phút</strong> nghe audio/link tặng kèm &amp; đọc nhẩm theo thành tiếng.
-          </p>
-        </div>
       </div>
 
       <div id="roadmapList" class="space-y-4"></div>
@@ -242,13 +308,12 @@
     <section id="tab-vocab" class="space-y-4 hidden">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-[#1e2430]">Nhai đi nhai lại từ vựng (Ôn lặp ngắt quãng)</h2>
-          <p class="text-sm text-[#647084]">Mỗi ngày thêm 5–10 từ từ sách bạn đang học. Từ quên sẽ quay lại ngay, từ nhớ rồi sẽ giãn 1 → 3 → 7 → 14 → 30 ngày.</p>
+          <h2 class="text-lg font-bold text-[#17304d]">Nhai đi nhai lại từ vựng (Ôn lặp ngắt quãng)</h2>
         </div>
         <div class="flex items-center gap-2">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#e6e2da] bg-white text-xs">
-            <span class="text-[#647084]">Mục tiêu:</span>
-            <select id="dailyGoalSelect" aria-label="Mục tiêu từ vựng mỗi ngày" class="font-semibold text-[#1e2430] bg-transparent focus:outline-none">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#cfe2f5] bg-white text-xs">
+            <span class="text-[#54708f]">Mục tiêu:</span>
+            <select id="dailyGoalSelect" aria-label="Mục tiêu từ vựng mỗi ngày" class="font-semibold text-[#17304d] bg-transparent focus:outline-none">
               <option value="5">5 từ/ngày</option>
               <option value="7">7 từ/ngày</option>
               <option value="8">8 từ/ngày</option>
@@ -256,7 +321,7 @@
             </select>
           </div>
           <button id="btnAddVocab" type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2b7cc2] text-white text-sm font-medium hover:bg-[#1f64a1] transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
             Thêm từ mới
           </button>
@@ -264,53 +329,50 @@
       </div>
 
       <!-- Quick Capture + AI Assistant -->
-      <div class="card p-4 bg-[#eef2fa]/50 border-[#d6e0f5] space-y-2.5">
+      <div class="card p-4 bg-[#e5f2fd]/50 border-[#c5dff6] space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs sm:text-sm font-semibold text-[#263a68] flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-4 h-4 text-[#334e8c]"></i>
+          <p class="text-xs sm:text-sm font-semibold text-[#1f5382] flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#2b7cc2]"></i>
             Ghi nhanh từ vừa học (nhập chữ Latinh hoặc 한글)
           </p>
           <button id="btnOpenAiSettings" type="button"
-            class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-[#d6e0f5] bg-white text-[#334e8c] hover:bg-[#eef2fa] transition">
+            class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-[#c5dff6] bg-white text-[#2b7cc2] hover:bg-[#e5f2fd] transition">
             <span id="aiDot" class="w-1.5 h-1.5 rounded-full bg-[#8c96a6]"></span>
             <span id="aiBtnLabel">Cài đặt AI</span>
           </button>
         </div>
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="quickVocabInput" type="text" placeholder="Ví dụ: masisseoyo, chingu, hoặc 예쁘다..."
-            class="flex-1 px-3 py-2 text-sm rounded-xl border border-[#d6e0f5] bg-white kr focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-[#c5dff6] bg-white kr focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
           <div class="flex gap-2 shrink-0">
             <button id="btnQuickAi" type="button"
-              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-xs sm:text-sm font-medium hover:bg-[#293f73] transition">
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2b7cc2] text-white text-xs sm:text-sm font-medium hover:bg-[#1f64a1] transition">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
               <span id="quickAiLabel">AI phân tích &amp; điền</span>
             </button>
             <button id="btnQuickManual" type="button"
-              class="inline-flex items-center justify-center px-3 py-2 rounded-xl border border-[#d6e0f5] bg-white text-[#1e2430] text-xs sm:text-sm font-medium hover:bg-[#f4f2ec] transition">
+              class="inline-flex items-center justify-center px-3 py-2 rounded-xl border border-[#c5dff6] bg-white text-[#17304d] text-xs sm:text-sm font-medium hover:bg-[#eaf4fd] transition">
               Tự điền
             </button>
           </div>
         </div>
-        <p class="text-[11px] text-[#516282]">
-          Mẹo: Gắn <strong>Gemini API key</strong> miễn phí trong <em>Cài đặt AI</em> để AI tự đổi Latinh → 한글, đoán từ loại (danh/động/tính từ…), ghi phiên âm Việt, nghĩa và câu ví dụ.
-        </p>
       </div>
 
       <!-- Flashcard Review Area -->
       <div id="vocabReviewBox" class="card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-semibold text-[#1e2430]">Phiên ôn hôm nay</span>
+            <span class="text-sm font-semibold text-[#17304d]">Phiên ôn hôm nay</span>
             <span id="reviewCounter" class="text-xs px-2 py-0.5 rounded-full bg-[#fdf6e9] text-[#b3741d] font-medium">0 từ đến hạn</span>
           </div>
           <div class="flex items-center gap-3">
             <button id="btnTogglePron" type="button"
-              class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg border border-[#e6e2da] bg-[#faf9f6] text-[#1e2430] hover:bg-[#f4f2ec] transition">
-              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-[#334e8c]"></i>
+              class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg border border-[#cfe2f5] bg-[#f2f8fe] text-[#17304d] hover:bg-[#eaf4fd] transition">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-[#2b7cc2]"></i>
               <span id="togglePronLabel">Ẩn phiên âm</span>
             </button>
             <button id="btnPracticeAll" type="button"
-              class="text-xs font-medium text-[#334e8c] hover:underline">
+              class="text-xs font-medium text-[#2b7cc2] hover:underline">
               Luyện lại toàn bộ từ
             </button>
           </div>
@@ -323,12 +385,12 @@
       <div class="space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-[#647084] absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-[#54708f] absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="vocabSearch" type="text" placeholder="Tìm từ tiếng Hàn, nghĩa hoặc bài/trang sách..."
-              class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
           </div>
           <select id="vocabFilter" aria-label="Lọc từ vựng"
-            class="px-3 py-2 text-sm rounded-xl border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+            class="px-3 py-2 text-sm rounded-xl border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]">
             <option value="all">Tất cả từ vựng</option>
             <option value="due">Đến hạn ôn hôm nay</option>
             <option value="learning">Đang nhai (Hộp 1–2)</option>
@@ -346,11 +408,10 @@
     <section id="tab-links" class="space-y-4 hidden">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-[#1e2430]">Kho link được tặng &amp; tài liệu tra cứu</h2>
-          <p class="text-sm text-[#647084]">Dán các link học kèm sách, file nghe hoặc từ điển bạn hay mở vào đây.</p>
+          <h2 class="text-lg font-bold text-[#17304d]">Kho link được tặng &amp; tài liệu tra cứu</h2>
         </div>
         <button id="btnAddLink" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2b7cc2] text-white text-sm font-medium hover:bg-[#1f64a1] transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           Thêm link mới
         </button>
@@ -360,12 +421,12 @@
       <div class="card p-3.5 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="relative flex-1">
-            <i data-lucide="search" class="w-4 h-4 text-[#647084] absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <i data-lucide="search" class="w-4 h-4 text-[#54708f] absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="linkSearch" type="text" placeholder="Tìm theo tên tài liệu, ghi chú hoặc URL..."
-              class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-[#faf9f6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-[#cfe2f5] bg-[#f2f8fe] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
           </div>
           <select id="linkStatusFilter" aria-label="Lọc theo trạng thái"
-            class="px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-[#faf9f6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+            class="px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] bg-[#f2f8fe] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]">
             <option value="all">Tất cả trạng thái</option>
             <option value="active">Đang học</option>
             <option value="later">Xem sau</option>
@@ -378,82 +439,174 @@
       <div id="linksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
     </section>
 
+    <!-- TAB: TIMER & STREAK -->
+    <section id="tab-timer" class="space-y-4 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#17304d]">Đồng hồ học &amp; Giữ chuỗi</h2>
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#cfe2f5] bg-white text-xs">
+          <span class="text-[#54708f]">Mốc 1 buổi:</span>
+          <select id="studyTargetSelect" aria-label="Mốc phút học mỗi buổi" class="font-semibold text-[#17304d] bg-transparent focus:outline-none">
+            <option value="30">30 phút</option>
+            <option value="45">45 phút</option>
+            <option value="60">60 phút</option>
+            <option value="90">90 phút</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Live Study Timer Card -->
+        <div class="card p-5 space-y-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-[#17304d]">Phiên học hôm nay</span>
+            <span id="timerStatusPill" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#eaf4fd] text-[#54708f]">Đang tạm dừng</span>
+          </div>
+
+          <div class="text-center py-3 space-y-2">
+            <p id="timerDisplay" class="font-mono text-4xl sm:text-5xl font-bold text-[#17304d] tracking-wider">00:00:00</p>
+            <p id="timerTodaySummary" class="text-xs text-[#54708f]">Đã học hôm nay: <strong>0</strong> / 60 phút</p>
+            <div class="progress-track h-2 max-w-xs mx-auto mt-2">
+              <div id="timerProgressBar" class="progress-fill h-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="btnTimerToggle" type="button"
+              class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#2b7cc2] text-white text-sm font-semibold hover:bg-[#1f64a1] transition">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Bắt đầu</span>
+            </button>
+            <button id="btnTimerSaveReset" type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#cfe2f5] text-[#17304d] text-sm font-medium hover:bg-[#eaf4fd] transition">
+              <i data-lucide="check" class="w-4 h-4 text-[#3f7a5c]"></i>
+              <span>Lưu phiên</span>
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-[#f2efe9] space-y-2">
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <button type="button" data-add-mins="15" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-[#cfe2f5] hover:bg-[#e5f2fd] hover:text-[#2b7cc2] transition">+15 phút</button>
+              <button type="button" data-add-mins="30" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-[#cfe2f5] hover:bg-[#e5f2fd] hover:text-[#2b7cc2] transition">+30 phút</button>
+              <button type="button" data-add-mins="60" class="px-2.5 py-1 text-xs font-medium rounded-lg border border-[#cfe2f5] hover:bg-[#e5f2fd] hover:text-[#2b7cc2] transition">+60 phút</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Streak & Freeze Stats Card -->
+        <div class="card p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-[#17304d]">Giữ chuỗi &amp; Vé bảo lưu</span>
+            <span class="text-[11px] text-[#3f7a5c] font-medium">+2 vé / tuần (cộng dồn)</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl bg-[#fdf6e9] border border-[#ebd7b0] p-3 text-center">
+              <p class="text-[11px] text-[#945e13] font-medium">Chuỗi hiện tại</p>
+              <p id="streakCurrentVal" class="text-2xl font-bold text-[#945e13] mt-0.5">0 ngày</p>
+            </div>
+            <div class="rounded-xl bg-[#e5f2fd] border border-[#c5dff6] p-3 text-center">
+              <p class="text-[11px] text-[#2b7cc2] font-medium">Vé giữ chuỗi đang có</p>
+              <p id="streakFreezeVal" class="text-2xl font-bold text-[#2b7cc2] mt-0.5">2 vé</p>
+            </div>
+            <div class="rounded-xl bg-[#edf6f1] border border-[#cce6d8] p-3 text-center">
+              <p class="text-[11px] text-[#2f6349] font-medium">Tổng buổi đạt mốc</p>
+              <p id="totalSessionsVal" class="text-2xl font-bold text-[#2f6349] mt-0.5">0 buổi</p>
+            </div>
+            <div class="rounded-xl bg-[#f2f8fe] border border-[#cfe2f5] p-3 text-center">
+              <p class="text-[11px] text-[#54708f] font-medium">Kỷ lục dài nhất</p>
+              <p id="streakBestVal" class="text-2xl font-bold text-[#17304d] mt-0.5">0 ngày</p>
+            </div>
+          </div>
+
+          <div id="streakNoteBox" class="text-xs px-3 py-2.5 rounded-xl bg-[#f2f8fe] border border-[#cfe2f5] text-[#4b5563] leading-relaxed">
+            Học đủ 60 phút hôm nay để bật chuỗi ngày đầu tiên! Nếu lỡ nghỉ 1 ngày, hệ thống tự dùng 1 vé giữ chuỗi.
+          </div>
+        </div>
+      </div>
+
+      <!-- Milestones / Rewards -->
+      <div class="card p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-[#17304d]">Mốc tự thưởng</h3>
+          </div>
+          <button id="btnAddMilestone" type="button"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#2b7cc2] text-white text-xs font-medium hover:bg-[#1f64a1] transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            Thêm mốc
+          </button>
+        </div>
+        <div id="milestonesList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
     <!-- TAB: NOTES -->
     <section id="tab-notes" class="space-y-4 hidden">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-[#1e2430]">Ghi chú nhanh</h2>
-          <p class="text-sm text-[#647084]">Ghi lại mẫu ngữ pháp trong sách, mẹo phát âm hoặc câu ví dụ hay.</p>
+          <h2 class="text-lg font-bold text-[#17304d]">Ngữ pháp &amp; Ghi chú mang đi</h2>
         </div>
         <button id="btnAddNote" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2b7cc2] text-white text-sm font-medium hover:bg-[#1f64a1] transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
-          Tạo ghi chú
+          Tạo ghi chú tay
         </button>
       </div>
 
+      <!-- AI Grammar Capture (Text + Photo) -->
+      <div class="card p-4 bg-[#e5f2fd]/50 border-[#c5dff6] space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs sm:text-sm font-semibold text-[#1f5382] flex items-center gap-1.5">
+            <i data-lucide="camera" class="w-4 h-4 text-[#2b7cc2]"></i>
+            Nhờ AI chép &amp; giải thích ngữ pháp từ sách (chữ hoặc ảnh)
+          </p>
+          <button id="btnOpenAiFromNotes" type="button"
+            class="text-[11px] font-medium px-2.5 py-1 rounded-lg border border-[#c5dff6] bg-white text-[#2b7cc2] hover:bg-[#e5f2fd] transition">
+            Cài đặt AI
+          </button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="quickGrammarInput" type="text" placeholder="Ví dụ: Cấu trúc 은/는 khác 이/가 sao? hoặc chụp ảnh trang sách..."
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-[#c5dff6] bg-white kr focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
+          <div class="flex gap-2 shrink-0">
+            <label title="Chụp hoặc chọn ảnh trang sách"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-[#c5dff6] bg-white text-[#17304d] text-xs sm:text-sm font-medium hover:bg-[#eaf4fd] transition cursor-pointer">
+              <i data-lucide="camera" class="w-4 h-4 text-[#2b7cc2]"></i>
+              <span>Ảnh sách</span>
+              <input id="grammarImageInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <button id="btnQuickGrammarAi" type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2b7cc2] text-white text-xs sm:text-sm font-medium hover:bg-[#1f64a1] transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span id="quickGrammarAiLabel">AI tóm tắt</span>
+            </button>
+          </div>
+        </div>
+        <div id="grammarImagePreviewWrap" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-[#c5dff6] text-xs text-[#1f5382]">
+          <span class="inline-flex items-center gap-1.5 truncate">
+            <i data-lucide="image" class="w-3.5 h-3.5 shrink-0"></i>
+            <span id="grammarImageName" class="truncate">Đã chọn ảnh</span>
+          </span>
+          <button id="btnRemoveGrammarImage" type="button" class="text-[#c85a53] hover:underline shrink-0">Bỏ ảnh</button>
+        </div>
+      </div>
+
       <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-[#647084] absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <i data-lucide="search" class="w-4 h-4 text-[#54708f] absolute left-3 top-1/2 -translate-y-1/2"></i>
         <input id="noteSearch" type="text" placeholder="Tìm trong ghi chú (tiếng Việt hoặc 한글)..."
-          class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+          class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
       </div>
 
       <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
     </section>
-
-    <!-- TAB: GITHUB GUIDE -->
-    <section id="tab-guide" class="space-y-4 hidden">
-      <div>
-        <h2 class="text-lg font-bold text-[#1e2430]">Cách đưa trang này lên GitHub Pages</h2>
-        <p class="text-sm text-[#647084]">Chỉ cần đúng 1 file <code class="px-1.5 py-0.5 rounded bg-[#ece9e2] text-xs">index.html</code> là chạy ngay, miễn phí hoàn toàn.</p>
-      </div>
-
-      <div class="card p-5 space-y-4">
-        <ol class="space-y-4 text-sm text-[#1e2430]">
-          <li class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-[#334e8c] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-            <div>
-              <p class="font-semibold">Tạo repository mới trên GitHub</p>
-              <p class="text-[#647084] mt-0.5">Đăng nhập GitHub → nhấn <strong>New repository</strong> → đặt tên (ví dụ: <code class="px-1 py-0.5 rounded bg-[#f4f2ec] text-xs">korean-notes</code>), chọn <strong>Public</strong> rồi nhấn <strong>Create repository</strong>.</p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-[#334e8c] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-            <div>
-              <p class="font-semibold">Upload file <code class="px-1 py-0.5 rounded bg-[#f4f2ec] text-xs">index.html</code></p>
-              <p class="text-[#647084] mt-0.5">Trong repo vừa tạo, nhấn <strong>Add file → Upload files</strong>, kéo thả file <code class="px-1 py-0.5 rounded bg-[#f4f2ec] text-xs">index.html</code> vào rồi nhấn <strong>Commit changes</strong>.</p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-[#334e8c] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-            <div>
-              <p class="font-semibold">Bật GitHub Pages</p>
-              <p class="text-[#647084] mt-0.5">Vào <strong>Settings → Pages</strong>. Ở mục <strong>Build and deployment</strong>, chọn Source là <strong>Deploy from a branch</strong>, Branch là <strong>main</strong> và thư mục <strong>/ (root)</strong> → nhấn <strong>Save</strong>.</p>
-            </div>
-          </li>
-          <li class="flex gap-3">
-            <span class="w-6 h-6 rounded-full bg-[#334e8c] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
-            <div>
-              <p class="font-semibold">Mở trang và sao lưu dữ liệu</p>
-              <p class="text-[#647084] mt-0.5">Chờ 1–2 phút, GitHub sẽ hiện link dạng <code class="px-1 py-0.5 rounded bg-[#f4f2ec] text-xs">https://ten-cua-ban.github.io/korean-notes/</code>. Dữ liệu từ vựng, lộ trình, link và ghi chú tự lưu trên trình duyệt; khi đổi máy hãy dùng nút <strong>Xuất JSON</strong> và <strong>Nhập JSON</strong>.</p>
-            </div>
-          </li>
-        </ol>
-
-        <div class="p-3.5 rounded-xl bg-[#eef2fa] border border-[#d6e0f5] text-xs text-[#263a68] flex gap-2.5">
-          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
-          <div>
-            <strong>Lưu ý nhỏ:</strong> Vì GitHub Pages là web tĩnh, mọi thay đổi bạn nhập sẽ nằm trong bộ nhớ trình duyệt (<code class="px-1 py-0.5 rounded bg-white/70">localStorage</code>). Thỉnh thoảng nhấn <strong>Xuất JSON</strong> để cất 1 bản backup an toàn nhé.
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-[#e6e2da] bg-white mt-8">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#647084]">
-      <span><span class="kr font-medium">천천히, 꾸준히!</span> · Chậm rãi nhưng đều đặn mới nhớ lâu.</span>
+  <footer class="sky-footer mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#54708f]">
+      <span><span class="kr font-medium">한국어 노트</span></span>
       <span id="saveIndicator" class="inline-flex items-center gap-1.5 text-[#3f7a5c]">
         <span class="w-1.5 h-1.5 rounded-full bg-[#3f7a5c]"></span>
         Tự động lưu trên trình duyệt
@@ -463,45 +616,44 @@
 
   <!-- Modal: Add/Edit Vocab -->
   <div id="vocabModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4">
+    <div class="bg-white rounded-2xl border border-[#cfe2f5] shadow-xl max-w-lg w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="vocabModalTitle" class="text-base font-bold text-[#1e2430]">Thêm từ vựng mới</h3>
-        <button data-close-modal="vocabModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+        <h3 id="vocabModalTitle" class="text-base font-bold text-[#17304d]">Thêm từ vựng mới</h3>
+        <button data-close-modal="vocabModal" type="button" class="text-[#54708f] hover:text-[#17304d]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="vocabForm" class="space-y-3.5">
         <input type="hidden" id="vocabId" />
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#faf9f6] border border-[#e6e2da]">
-          <span class="text-[11px] text-[#647084]">Nhập Latinh (vd: <em>gamsahamnida</em>) hoặc 한글 rồi bấm AI điền giúp:</span>
+        <div class="flex justify-end">
           <button id="btnModalAiFill" type="button"
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#334e8c] text-white text-[11px] font-medium hover:bg-[#293f73] transition shrink-0">
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2b7cc2] text-white text-[11px] font-medium hover:bg-[#1f64a1] transition shrink-0">
             <i data-lucide="sparkles" class="w-3 h-3"></i>
             AI tự điền
           </button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="vocabWord" class="block text-xs font-medium text-[#1e2430] mb-1">Từ tiếng Hàn (한글) *</label>
+            <label for="vocabWord" class="block text-xs font-medium text-[#17304d] mb-1">Từ tiếng Hàn (한글) *</label>
             <input id="vocabWord" type="text" required placeholder="Ví dụ: 공부하다"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] kr focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] kr focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
           </div>
           <div>
-            <label for="vocabMeaning" class="block text-xs font-medium text-[#1e2430] mb-1">Nghĩa tiếng Việt *</label>
+            <label for="vocabMeaning" class="block text-xs font-medium text-[#17304d] mb-1">Nghĩa tiếng Việt *</label>
             <input id="vocabMeaning" type="text" required placeholder="Ví dụ: Học, học tập"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label for="vocabPron" class="block text-xs font-medium text-[#1e2430] mb-1">Phiên âm Việt</label>
+            <label for="vocabPron" class="block text-xs font-medium text-[#17304d] mb-1">Phiên âm Việt</label>
             <input id="vocabPron" type="text" placeholder="kông-bu-ha-ta"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
           </div>
           <div>
-            <label for="vocabPos" class="block text-xs font-medium text-[#1e2430] mb-1">Từ loại</label>
+            <label for="vocabPos" class="block text-xs font-medium text-[#17304d] mb-1">Từ loại</label>
             <select id="vocabPos"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]">
               <option value="Danh từ">Danh từ</option>
               <option value="Động từ">Động từ</option>
               <option value="Tính từ">Tính từ</option>
@@ -512,9 +664,9 @@
             </select>
           </div>
           <div>
-            <label for="vocabTopic" class="block text-xs font-medium text-[#1e2430] mb-1">Nhóm chủ đề</label>
+            <label for="vocabTopic" class="block text-xs font-medium text-[#17304d] mb-1">Nhóm chủ đề</label>
             <select id="vocabTopic"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]">
               <option value="Chào hỏi & Giao tiếp">Chào hỏi &amp; Giao tiếp</option>
               <option value="Động từ cơ bản">Động từ cơ bản</option>
               <option value="Ăn uống & Đời sống">Ăn uống &amp; Đời sống</option>
@@ -526,18 +678,18 @@
           </div>
         </div>
         <div>
-          <label for="vocabExample" class="block text-xs font-medium text-[#1e2430] mb-1">Câu ví dụ (nên chép từ sách để nhớ ngữ cảnh)</label>
+          <label for="vocabExample" class="block text-xs font-medium text-[#17304d] mb-1">Câu ví dụ (nên chép từ sách để nhớ ngữ cảnh)</label>
           <input id="vocabExample" type="text" placeholder="Ví dụ: 매일 한국어를 공부해요. (Mỗi ngày tôi học tiếng Hàn.)"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] kr focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] kr focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
         </div>
         <div>
-          <label for="vocabSource" class="block text-xs font-medium text-[#1e2430] mb-1">Nguồn / Bài / Trang sách</label>
+          <label for="vocabSource" class="block text-xs font-medium text-[#17304d] mb-1">Nguồn / Bài / Trang sách</label>
           <input id="vocabSource" type="text" placeholder="Ví dụ: Sách Sơ cấp 1 · Bài 2, tr. 34"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button data-close-modal="vocabModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
-          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73]">Lưu từ vựng</button>
+          <button data-close-modal="vocabModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eaf4fd]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#2b7cc2] text-white hover:bg-[#1f64a1]">Lưu từ vựng</button>
         </div>
       </form>
     </div>
@@ -545,30 +697,30 @@
 
   <!-- Modal: Add/Edit Link -->
   <div id="linkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4">
+    <div class="bg-white rounded-2xl border border-[#cfe2f5] shadow-xl max-w-lg w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="linkModalTitle" class="text-base font-bold text-[#1e2430]">Thêm link học mới</h3>
-        <button data-close-modal="linkModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+        <h3 id="linkModalTitle" class="text-base font-bold text-[#17304d]">Thêm link học mới</h3>
+        <button data-close-modal="linkModal" type="button" class="text-[#54708f] hover:text-[#17304d]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="linkForm" class="space-y-3.5">
         <input type="hidden" id="linkId" />
         <div>
-          <label for="linkTitle" class="block text-xs font-medium text-[#1e2430] mb-1">Tên tài liệu / Website *</label>
+          <label for="linkTitle" class="block text-xs font-medium text-[#17304d] mb-1">Tên tài liệu / Website *</label>
           <input id="linkTitle" type="text" required placeholder="Ví dụ: Link file nghe kèm sách"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
         </div>
         <div>
-          <label for="linkUrl" class="block text-xs font-medium text-[#1e2430] mb-1">Đường dẫn (URL) *</label>
+          <label for="linkUrl" class="block text-xs font-medium text-[#17304d] mb-1">Đường dẫn (URL) *</label>
           <input id="linkUrl" type="url" required placeholder="https://..."
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="linkCategory" class="block text-xs font-medium text-[#1e2430] mb-1">Danh mục</label>
+            <label for="linkCategory" class="block text-xs font-medium text-[#17304d] mb-1">Danh mục</label>
             <select id="linkCategory"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]">
               <option value="Link được tặng">Link được tặng</option>
               <option value="Giáo trình">Giáo trình</option>
               <option value="Ngữ pháp">Ngữ pháp</option>
@@ -580,9 +732,9 @@
             </select>
           </div>
           <div>
-            <label for="linkStatus" class="block text-xs font-medium text-[#1e2430] mb-1">Trạng thái</label>
+            <label for="linkStatus" class="block text-xs font-medium text-[#17304d] mb-1">Trạng thái</label>
             <select id="linkStatus"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]">
               <option value="active">Đang học</option>
               <option value="later">Xem sau</option>
               <option value="done">Đã xong</option>
@@ -590,18 +742,18 @@
           </div>
         </div>
         <div>
-          <label for="linkStage" class="block text-xs font-medium text-[#1e2430] mb-1">Giai đoạn áp dụng</label>
+          <label for="linkStage" class="block text-xs font-medium text-[#17304d] mb-1">Giai đoạn áp dụng</label>
           <select id="linkStage"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]"></select>
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]"></select>
         </div>
         <div>
-          <label for="linkNote" class="block text-xs font-medium text-[#1e2430] mb-1">Ghi chú ngắn</label>
+          <label for="linkNote" class="block text-xs font-medium text-[#17304d] mb-1">Ghi chú ngắn</label>
           <textarea id="linkNote" rows="2" placeholder="Ví dụ: Video hướng dẫn phát âm, mật khẩu (nếu có)..."
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]"></textarea>
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button data-close-modal="linkModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
-          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73]">Lưu link</button>
+          <button data-close-modal="linkModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eaf4fd]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#2b7cc2] text-white hover:bg-[#1f64a1]">Lưu link</button>
         </div>
       </form>
     </div>
@@ -609,28 +761,28 @@
 
   <!-- Modal: Add/Edit Stage -->
   <div id="stageModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-md w-full p-5 space-y-4">
+    <div class="bg-white rounded-2xl border border-[#cfe2f5] shadow-xl max-w-md w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="stageModalTitle" class="text-base font-bold text-[#1e2430]">Thêm giai đoạn mới</h3>
-        <button data-close-modal="stageModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+        <h3 id="stageModalTitle" class="text-base font-bold text-[#17304d]">Thêm giai đoạn mới</h3>
+        <button data-close-modal="stageModal" type="button" class="text-[#54708f] hover:text-[#17304d]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <form id="stageForm" class="space-y-3.5">
         <input type="hidden" id="stageId" />
         <div>
-          <label for="stageTitle" class="block text-xs font-medium text-[#1e2430] mb-1">Tên giai đoạn *</label>
+          <label for="stageTitle" class="block text-xs font-medium text-[#17304d] mb-1">Tên giai đoạn *</label>
           <input id="stageTitle" type="text" required placeholder="Ví dụ: Chặng 5 · Luyện thi TOPIK"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
         </div>
         <div>
-          <label for="stageMeta" class="block text-xs font-medium text-[#1e2430] mb-1">Thời gian thoáng &amp; Mục tiêu</label>
+          <label for="stageMeta" class="block text-xs font-medium text-[#17304d] mb-1">Thời gian thoáng &amp; Mục tiêu</label>
           <input id="stageMeta" type="text" placeholder="Ví dụ: 3–4 tháng · Ôn chắc đề cũ"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button data-close-modal="stageModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
-          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73]">Lưu giai đoạn</button>
+          <button data-close-modal="stageModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eaf4fd]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#2b7cc2] text-white hover:bg-[#1f64a1]">Lưu giai đoạn</button>
         </div>
       </form>
     </div>
@@ -638,10 +790,10 @@
 
   <!-- Modal: Add/Edit Note -->
   <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4">
+    <div class="bg-white rounded-2xl border border-[#cfe2f5] shadow-xl max-w-lg w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="noteModalTitle" class="text-base font-bold text-[#1e2430]">Tạo ghi chú mới</h3>
-        <button data-close-modal="noteModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+        <h3 id="noteModalTitle" class="text-base font-bold text-[#17304d]">Tạo ghi chú mới</h3>
+        <button data-close-modal="noteModal" type="button" class="text-[#54708f] hover:text-[#17304d]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -649,14 +801,14 @@
         <input type="hidden" id="noteId" />
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
-            <label for="noteTitle" class="block text-xs font-medium text-[#1e2430] mb-1">Tiêu đề *</label>
+            <label for="noteTitle" class="block text-xs font-medium text-[#17304d] mb-1">Tiêu đề *</label>
             <input id="noteTitle" type="text" required placeholder="Ví dụ: Quy tắc nối âm cơ bản"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
           </div>
           <div>
-            <label for="noteTag" class="block text-xs font-medium text-[#1e2430] mb-1">Nhãn</label>
+            <label for="noteTag" class="block text-xs font-medium text-[#17304d] mb-1">Nhãn</label>
             <select id="noteTag"
-              class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]">
+              class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]">
               <option value="Ngữ pháp">Ngữ pháp</option>
               <option value="Từ vựng">Từ vựng</option>
               <option value="Phát âm">Phát âm</option>
@@ -666,13 +818,13 @@
           </div>
         </div>
         <div>
-          <label for="noteBody" class="block text-xs font-medium text-[#1e2430] mb-1">Nội dung *</label>
+          <label for="noteBody" class="block text-xs font-medium text-[#17304d] mb-1">Nội dung *</label>
           <textarea id="noteBody" rows="5" required placeholder="Ghi ví dụ tiếng Hàn và nghĩa tiếng Việt..."
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] kr focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]"></textarea>
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] kr focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button data-close-modal="noteModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
-          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73]">Lưu ghi chú</button>
+          <button data-close-modal="noteModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eaf4fd]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#2b7cc2] text-white hover:bg-[#1f64a1]">Lưu ghi chú</button>
         </div>
       </form>
     </div>
@@ -680,11 +832,11 @@
 
   <!-- Modal: Confirm Dialog -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-sm w-full p-5 space-y-4">
-      <h3 id="confirmTitle" class="text-base font-bold text-[#1e2430]">Xác nhận thao tác</h3>
-      <p id="confirmMessage" class="text-sm text-[#647084]"></p>
+    <div class="bg-white rounded-2xl border border-[#cfe2f5] shadow-xl max-w-sm w-full p-5 space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-[#17304d]">Xác nhận thao tác</h3>
+      <p id="confirmMessage" class="text-sm text-[#54708f]"></p>
       <div class="flex justify-end gap-2">
-        <button id="confirmCancel" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#e6e2da] text-[#647084] hover:bg-[#f4f2ec]">Hủy</button>
+        <button id="confirmCancel" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eaf4fd]">Hủy</button>
         <button id="confirmOk" type="button" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#c85a53] text-white hover:bg-[#b14c45]">Xác nhận</button>
       </div>
     </div>
@@ -692,49 +844,49 @@
 
   <!-- Modal: GitHub Gist Auto-Sync -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-[#cfe2f5] shadow-xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <i data-lucide="cloud" class="w-5 h-5 text-[#334e8c]"></i>
-          <h3 class="text-base font-bold text-[#1e2430]">Đồng bộ tự động (GitHub Gist)</h3>
+          <i data-lucide="cloud" class="w-5 h-5 text-[#2b7cc2]"></i>
+          <h3 class="text-base font-bold text-[#17304d]">Đồng bộ tự động (GitHub Gist)</h3>
         </div>
-        <button data-close-modal="syncModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+        <button data-close-modal="syncModal" type="button" class="text-[#54708f] hover:text-[#17304d]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <p class="text-xs text-[#647084] leading-relaxed">
+      <p class="text-xs text-[#54708f] leading-relaxed">
         Khi bật tính năng này, mỗi lần bạn <strong>tick lộ trình, ôn từ vựng, thêm link hoặc ghi chú</strong> trên máy này, trang sẽ tự đẩy bản mới nhất lên <strong>Gist riêng tư</strong> trên GitHub để máy kia tự kéo về.
       </p>
 
-      <div id="syncStatusBox" class="text-xs px-3 py-2 rounded-lg bg-[#f4f2ec] text-[#4b5563]">
+      <div id="syncStatusBox" class="text-xs px-3 py-2 rounded-lg bg-[#eaf4fd] text-[#4b5563]">
         Chưa kết nối đồng bộ.
       </div>
 
       <form id="syncForm" class="space-y-3">
         <div>
-          <label for="syncToken" class="block text-xs font-medium text-[#1e2430] mb-1">GitHub Personal Access Token (chỉ tick quyền <code>gist</code>) *</label>
+          <label for="syncToken" class="block text-xs font-medium text-[#17304d] mb-1">GitHub Personal Access Token (chỉ tick quyền <code>gist</code>) *</label>
           <input id="syncToken" type="password" required placeholder="ghp_... hoặc github_pat_..."
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
         </div>
         <div>
-          <label for="syncGistId" class="block text-xs font-medium text-[#1e2430] mb-1">Gist ID (để trống nếu muốn tự tạo Gist mới ở máy đầu tiên)</label>
+          <label for="syncGistId" class="block text-xs font-medium text-[#17304d] mb-1">Gist ID (để trống nếu muốn tự tạo Gist mới ở máy đầu tiên)</label>
           <input id="syncGistId" type="text" placeholder="Ví dụ: a1b2c3d4e5f6... (copy từ máy đầu tiên sang máy thứ 2)"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
         </div>
-        <label class="flex items-center gap-2 text-xs text-[#1e2430] cursor-pointer">
-          <input id="syncAuto" type="checkbox" checked class="w-4 h-4 rounded border-[#c7c2b8] text-[#334e8c] focus:ring-[#334e8c]" />
+        <label class="flex items-center gap-2 text-xs text-[#17304d] cursor-pointer">
+          <input id="syncAuto" type="checkbox" checked class="w-4 h-4 rounded border-[#c7c2b8] text-[#2b7cc2] focus:ring-[#2b7cc2]" />
           <span>Tự động đẩy lên mỗi khi có thay đổi &amp; tự kéo về khi mở trang</span>
         </label>
 
         <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73] transition">
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#2b7cc2] text-white hover:bg-[#1f64a1] transition">
             Lưu &amp; Kết nối
           </button>
-          <button id="btnPullNow" type="button" class="px-3 py-2 text-xs font-medium rounded-lg border border-[#e6e2da] text-[#1e2430] hover:bg-[#f4f2ec] transition">
+          <button id="btnPullNow" type="button" class="px-3 py-2 text-xs font-medium rounded-lg border border-[#cfe2f5] text-[#17304d] hover:bg-[#eaf4fd] transition">
             Kéo về ngay
           </button>
-          <button id="btnPushNow" type="button" class="px-3 py-2 text-xs font-medium rounded-lg border border-[#e6e2da] text-[#1e2430] hover:bg-[#f4f2ec] transition">
+          <button id="btnPushNow" type="button" class="px-3 py-2 text-xs font-medium rounded-lg border border-[#cfe2f5] text-[#17304d] hover:bg-[#eaf4fd] transition">
             Đẩy lên ngay
           </button>
           <button id="btnSyncDisconnect" type="button" class="ml-auto px-3 py-2 text-xs font-medium rounded-lg text-[#c85a53] hover:bg-[#fdf0ef] transition">
@@ -743,7 +895,7 @@
         </div>
       </form>
 
-      <div class="p-3 rounded-xl bg-[#eef2fa] border border-[#d6e0f5] text-[11px] text-[#263a68] space-y-1 leading-relaxed">
+      <div class="p-3 rounded-xl bg-[#e5f2fd] border border-[#c5dff6] text-[11px] text-[#1f5382] space-y-1 leading-relaxed">
         <p class="font-semibold">Cách lấy Token (chỉ làm 1 lần, mất 1 phút):</p>
         <p>1. Vào GitHub → ảnh đại diện góc phải → <strong>Settings → Developer settings → Personal access tokens → Tokens (classic)</strong>.</p>
         <p>2. Nhấn <strong>Generate new token (classic)</strong> → đặt tên, chọn hạn dùng (No expiration nếu muốn tiện) → <strong>chỉ tick ô <code>gist</code></strong> → Generate token và copy lại.</p>
@@ -754,30 +906,30 @@
 
   <!-- Modal: Gemini AI Settings -->
   <div id="aiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="bg-white rounded-2xl border border-[#e6e2da] shadow-xl max-w-lg w-full p-5 space-y-4">
+    <div class="bg-white rounded-2xl border border-[#cfe2f5] shadow-xl max-w-lg w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <i data-lucide="sparkles" class="w-5 h-5 text-[#334e8c]"></i>
-          <h3 class="text-base font-bold text-[#1e2430]">Cài đặt AI hỗ trợ từ vựng (Gemini)</h3>
+          <i data-lucide="sparkles" class="w-5 h-5 text-[#2b7cc2]"></i>
+          <h3 class="text-base font-bold text-[#17304d]">Cài đặt AI hỗ trợ từ vựng (Gemini)</h3>
         </div>
-        <button data-close-modal="aiModal" type="button" class="text-[#647084] hover:text-[#1e2430]">
+        <button data-close-modal="aiModal" type="button" class="text-[#54708f] hover:text-[#17304d]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-[#647084] leading-relaxed">
+      <p class="text-xs text-[#54708f] leading-relaxed">
         Dán <strong>Gemini API Key</strong> miễn phí của riêng bạn để mỗi khi nhập chữ Latinh hoặc 한글, AI sẽ tự chuyển sang ký tự Hàn, nhận diện <strong>từ loại</strong> (danh từ, động từ, tính từ…), ghi phiên âm tiếng Việt, nghĩa và câu ví dụ.
       </p>
-      <div id="aiStatusBox" class="text-xs px-3 py-2 rounded-lg bg-[#f4f2ec] text-[#4b5563]">
+      <div id="aiStatusBox" class="text-xs px-3 py-2 rounded-lg bg-[#eaf4fd] text-[#4b5563]">
         Chưa gắn Gemini API Key.
       </div>
       <form id="aiForm" class="space-y-3">
         <div>
-          <label for="aiApiKey" class="block text-xs font-medium text-[#1e2430] mb-1">Gemini API Key *</label>
+          <label for="aiApiKey" class="block text-xs font-medium text-[#17304d] mb-1">Gemini API Key *</label>
           <input id="aiApiKey" type="password" required placeholder="AIza..."
-            class="w-full px-3 py-2 text-sm rounded-lg border border-[#e6e2da] focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#334e8c] text-white hover:bg-[#293f73] transition">
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#2b7cc2] text-white hover:bg-[#1f64a1] transition">
             Lưu API Key
           </button>
           <button id="btnClearAiKey" type="button" class="ml-auto px-3 py-2 text-xs font-medium rounded-lg text-[#c85a53] hover:bg-[#fdf0ef] transition">
@@ -785,7 +937,7 @@
           </button>
         </div>
       </form>
-      <div class="p-3 rounded-xl bg-[#eef2fa] border border-[#d6e0f5] text-[11px] text-[#263a68] space-y-1 leading-relaxed">
+      <div class="p-3 rounded-xl bg-[#e5f2fd] border border-[#c5dff6] text-[11px] text-[#1f5382] space-y-1 leading-relaxed">
         <p class="font-semibold">Cách lấy API Key miễn phí:</p>
         <p>1. Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline font-medium">aistudio.google.com/apikey</a> → đăng nhập Google.</p>
         <p>2. Nhấn <strong>Create API key</strong> → copy mã bắt đầu bằng <code>AIza...</code> dán vào ô trên.</p>
@@ -794,8 +946,37 @@
     </div>
   </div>
 
+  <!-- Modal: Add/Edit Milestone -->
+  <div id="milestoneModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white rounded-2xl border border-[#cfe2f5] shadow-xl max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="milestoneModalTitle" class="text-base font-bold text-[#17304d]">Thêm mốc tự thưởng</h3>
+        <button data-close-modal="milestoneModal" type="button" class="text-[#54708f] hover:text-[#17304d]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="milestoneForm" class="space-y-3.5">
+        <input type="hidden" id="milestoneId" />
+        <div>
+          <label for="milestoneTarget" class="block text-xs font-medium text-[#17304d] mb-1">Số buổi cần đạt *</label>
+          <input id="milestoneTarget" type="number" min="1" max="1000" required placeholder="Ví dụ: 50"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
+        </div>
+        <div>
+          <label for="milestoneReward" class="block text-xs font-medium text-[#17304d] mb-1">Phần thưởng tự tặng bản thân *</label>
+          <input id="milestoneReward" type="text" required placeholder="Ví dụ: Đi ăn ngon / mua món đồ thích"
+            class="w-full px-3 py-2 text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button data-close-modal="milestoneModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eaf4fd]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-medium rounded-lg bg-[#2b7cc2] text-white hover:bg-[#1f64a1]">Lưu mốc</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-[#1e2430] text-white text-sm shadow-lg"></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-[#17304d] text-white text-sm shadow-lg"></div>
 
   <script>
     const STORAGE_KEY = 'korean_study_notebook_v5';
@@ -822,6 +1003,19 @@
     const DEFAULT_DATA = {
       dailyGoal: 7,
       reviewedToday: { date: todayKey(), count: 0 },
+      studyLog: {
+        targetMinutes: 60,
+        minutesByDate: {},
+        freezeCount: 2,
+        lastFreezeWeek: '',
+        bestStreak: 0,
+        frozenDates: []
+      },
+      milestones: [
+        { id: 'ms-10', target: 10, reward: 'Uống 1 ly trà sữa / cà phê yêu thích', claimed: false },
+        { id: 'ms-50', target: 50, reward: 'Đi ăn ngon tự thưởng (sẽ cập nhật sau)', claimed: false },
+        { id: 'ms-100', target: 100, reward: 'Mua 1 món đồ mình thích', claimed: false }
+      ],
       stages: [
         {
           id: 'st-1',
@@ -1038,8 +1232,8 @@
     const LINK_CATEGORIES = ['Tất cả', 'Link được tặng', 'Giáo trình', 'Ngữ pháp', 'Từ vựng', 'Từ điển', 'Nghe & Nói', 'TOPIK', 'Khác'];
     const STATUS_MAP = {
       active: { label: 'Đang học', cls: 'bg-[#edf6f1] text-[#2f6349] border-[#cce6d8]' },
-      later: { label: 'Xem sau', cls: 'bg-[#eef2fa] text-[#334e8c] border-[#d6e0f5]' },
-      done: { label: 'Đã xong', cls: 'bg-[#f4f2ec] text-[#647084] border-[#e6e2da]' }
+      later: { label: 'Xem sau', cls: 'bg-[#e5f2fd] text-[#2b7cc2] border-[#c5dff6]' },
+      done: { label: 'Đã xong', cls: 'bg-[#eaf4fd] text-[#54708f] border-[#cfe2f5]' }
     };
 
     let state = loadState();
@@ -1069,6 +1263,15 @@
         reviewedToday: parsed.reviewedToday && parsed.reviewedToday.date === todayKey()
           ? parsed.reviewedToday
           : { date: todayKey(), count: 0 },
+        studyLog: (parsed.studyLog && typeof parsed.studyLog === 'object') ? {
+          targetMinutes: Number(parsed.studyLog.targetMinutes) || 60,
+          minutesByDate: (parsed.studyLog.minutesByDate && typeof parsed.studyLog.minutesByDate === 'object') ? parsed.studyLog.minutesByDate : {},
+          freezeCount: typeof parsed.studyLog.freezeCount === 'number' ? parsed.studyLog.freezeCount : 2,
+          lastFreezeWeek: String(parsed.studyLog.lastFreezeWeek || ''),
+          bestStreak: Number(parsed.studyLog.bestStreak) || 0,
+          frozenDates: Array.isArray(parsed.studyLog.frozenDates) ? parsed.studyLog.frozenDates : []
+        } : clone(DEFAULT_DATA.studyLog),
+        milestones: Array.isArray(parsed.milestones) ? parsed.milestones : clone(DEFAULT_DATA.milestones),
         stages: Array.isArray(parsed.stages) ? parsed.stages : clone(DEFAULT_DATA.stages),
         vocab: Array.isArray(parsed.vocab) ? parsed.vocab : clone(DEFAULT_DATA.vocab),
         links: Array.isArray(parsed.links) ? parsed.links : clone(DEFAULT_DATA.links),
@@ -1219,14 +1422,27 @@
       const activeLinks = state.links.filter(l => l.status === 'active').length;
       document.getElementById('statLinks').textContent = String(state.links.length);
       document.getElementById('statLinksActive').textContent = `${activeLinks} đang học`;
-      document.getElementById('statNotes').textContent = String(state.notes.length);
+      const sStats = typeof computeStreakStats === 'function'
+        ? computeStreakStats()
+        : { current: 0, totalSessions: 0, todayMins: 0, target: 60, freezes: 2 };
+      const sEl = document.getElementById('statStreak');
+      const sUnit = document.getElementById('statStreakUnit');
+      const sMins = document.getElementById('statMinutesToday');
+      const sBadge = document.getElementById('streakBadge');
+      if (sEl) sEl.textContent = String(sStats.current);
+      if (sUnit) sUnit.textContent = `ngày · ${sStats.freezes} vé giữ`;
+      if (sMins) sMins.textContent = `Hôm nay: ${sStats.todayMins} / ${sStats.target} phút`;
+      if (sBadge) {
+        sBadge.textContent = String(sStats.current);
+        sBadge.classList.toggle('hidden', sStats.current === 0);
+      }
     }
 
     function renderRoadmap() {
       const container = document.getElementById('roadmapList');
       if (state.stages.length === 0) {
         container.innerHTML = `
-          <div class="card p-8 text-center text-sm text-[#647084]">
+          <div class="card p-8 text-center text-sm text-[#54708f]">
             Chưa có giai đoạn nào. Nhấn <strong>Thêm giai đoạn</strong> để tạo lộ trình của bạn.
           </div>`;
         return;
@@ -1239,11 +1455,11 @@
         const linkedCount = state.links.filter(l => l.stageId === stage.id).length;
 
         const tasksHtml = stage.tasks.map(task => `
-          <li class="flex items-start gap-3 py-2 px-2 rounded-lg hover:bg-[#faf9f6] group transition">
+          <li class="flex items-start gap-3 py-2 px-2 rounded-lg hover:bg-[#f2f8fe] group transition">
             <input type="checkbox" data-action="toggle-task" data-stage="${escapeHtml(stage.id)}" data-task="${escapeHtml(task.id)}"
               ${task.done ? 'checked' : ''}
-              class="mt-0.5 w-4 h-4 rounded border-[#c7c2b8] text-[#334e8c] focus:ring-[#334e8c] cursor-pointer shrink-0" />
-            <span class="text-sm flex-1 leading-snug kr ${task.done ? 'line-through text-[#8c96a6]' : 'text-[#1e2430]'}">${escapeHtml(task.text)}</span>
+              class="mt-0.5 w-4 h-4 rounded border-[#c7c2b8] text-[#2b7cc2] focus:ring-[#2b7cc2] cursor-pointer shrink-0" />
+            <span class="text-sm flex-1 leading-snug kr ${task.done ? 'line-through text-[#8c96a6]' : 'text-[#17304d]'}">${escapeHtml(task.text)}</span>
             <button type="button" data-action="delete-task" data-stage="${escapeHtml(stage.id)}" data-task="${escapeHtml(task.id)}"
               title="Xóa bước này"
               class="opacity-0 group-hover:opacity-100 focus:opacity-100 text-[#8c96a6] hover:text-[#c85a53] transition p-0.5">
@@ -1256,22 +1472,22 @@
           <article class="card p-4 sm:p-5 space-y-3.5">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 flex-1">
-                <h3 class="font-bold text-[#1e2430] text-base leading-snug">${escapeHtml(stage.title)}</h3>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-[#647084]">
+                <h3 class="font-bold text-[#17304d] text-base leading-snug">${escapeHtml(stage.title)}</h3>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-[#54708f]">
                   ${stage.meta ? `<span>${escapeHtml(stage.meta)}</span>` : ''}
-                  ${linkedCount > 0 ? `<span class="inline-flex items-center gap-1 text-[#334e8c]"><i data-lucide="link-2" class="w-3 h-3"></i>${linkedCount} link gắn kèm</span>` : ''}
+                  ${linkedCount > 0 ? `<span class="inline-flex items-center gap-1 text-[#2b7cc2]"><i data-lucide="link-2" class="w-3 h-3"></i>${linkedCount} link gắn kèm</span>` : ''}
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <span class="text-xs font-semibold px-2 py-1 rounded-full ${pct === 100 && total > 0 ? 'bg-[#edf6f1] text-[#2f6349]' : 'bg-[#eef2fa] text-[#334e8c]'}">
+                <span class="text-xs font-semibold px-2 py-1 rounded-full ${pct === 100 && total > 0 ? 'bg-[#edf6f1] text-[#2f6349]' : 'bg-[#e5f2fd] text-[#2b7cc2]'}">
                   ${done}/${total} (${pct}%)
                 </span>
                 <button type="button" data-action="edit-stage" data-stage="${escapeHtml(stage.id)}" title="Sửa giai đoạn"
-                  class="p-1.5 rounded-lg text-[#647084] hover:bg-[#f4f2ec] hover:text-[#1e2430] transition">
+                  class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#eaf4fd] hover:text-[#17304d] transition">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
                 <button type="button" data-action="delete-stage" data-stage="${escapeHtml(stage.id)}" title="Xóa giai đoạn"
-                  class="p-1.5 rounded-lg text-[#647084] hover:bg-[#fdf0ef] hover:text-[#c85a53] transition">
+                  class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#fdf0ef] hover:text-[#c85a53] transition">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -1287,8 +1503,8 @@
 
             <form data-action="add-task" data-stage="${escapeHtml(stage.id)}" class="flex gap-2 pt-1">
               <input type="text" name="taskText" placeholder="Thêm bước học mới theo sách của bạn..."
-                class="flex-1 px-3 py-1.5 text-sm rounded-lg border border-[#e6e2da] bg-[#faf9f6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#334e8c]/20 focus:border-[#334e8c]" />
-              <button type="submit" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#334e8c] text-[#334e8c] hover:bg-[#eef2fa] transition whitespace-nowrap">
+                class="flex-1 px-3 py-1.5 text-sm rounded-lg border border-[#cfe2f5] bg-[#f2f8fe] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
+              <button type="submit" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#2b7cc2] text-[#2b7cc2] hover:bg-[#e5f2fd] transition whitespace-nowrap">
                 + Thêm bước
               </button>
             </form>
@@ -1306,7 +1522,7 @@
 
       if (practiceAllMode) {
         counter.textContent = `Chế độ luyện lại (${state.vocab.length} từ)`;
-        counter.className = 'text-xs px-2 py-0.5 rounded-full bg-[#eef2fa] text-[#334e8c] font-medium';
+        counter.className = 'text-xs px-2 py-0.5 rounded-full bg-[#e5f2fd] text-[#2b7cc2] font-medium';
         practiceBtn.textContent = 'Quay về từ đến hạn';
       } else {
         counter.textContent = `${due.length} từ đến hạn`;
@@ -1318,7 +1534,7 @@
 
       const area = document.getElementById('flashcardArea');
       if (state.vocab.length === 0) {
-        area.innerHTML = `<p class="text-sm text-[#647084] text-center py-6">Chưa có từ vựng nào. Nhấn <strong>Thêm từ mới</strong> để chép 5–7 từ từ sách vào đây.</p>`;
+        area.innerHTML = `<p class="text-sm text-[#54708f] text-center py-6">Chưa có từ vựng nào. Nhấn <strong>Thêm từ mới</strong> để chép 5–7 từ từ sách vào đây.</p>`;
         return;
       }
 
@@ -1343,26 +1559,26 @@
       const nextIfKeep = BOX_INTERVALS_DAYS[card.box || 1] || 1;
 
       area.innerHTML = `
-        <div class="flashcard rounded-2xl border-2 border-[#e6e2da] bg-[#faf9f6] p-6 text-center space-y-4">
-          <div class="flex items-center justify-between text-[11px] text-[#647084]">
+        <div class="flashcard rounded-2xl border-2 border-[#cfe2f5] bg-[#f2f8fe] p-6 text-center space-y-4">
+          <div class="flex items-center justify-between text-[11px] text-[#54708f]">
             <div class="flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-md bg-white border border-[#e6e2da]">Hộp ${card.box || 1}/5</span>
-              <span class="px-2 py-0.5 rounded-md bg-[#eef2fa] text-[#334e8c]">${escapeHtml(card.topic || 'Khác')}</span>
+              <span class="px-2 py-0.5 rounded-md bg-white border border-[#cfe2f5]">Hộp ${card.box || 1}/5</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#e5f2fd] text-[#2b7cc2]">${escapeHtml(card.topic || 'Khác')}</span>
               ${card.pos ? `<span class="px-2 py-0.5 rounded-md bg-[#fdf0ef] text-[#b14c45]">${escapeHtml(card.pos)}</span>` : ''}
             </div>
             <span>${escapeHtml(card.source || '')}</span>
           </div>
 
           <button type="button" id="btnFlipCard" class="w-full py-4 space-y-2 focus:outline-none">
-            <p class="kr text-3xl sm:text-4xl font-bold text-[#1e2430] tracking-tight">${escapeHtml(card.word)}</p>
+            <p class="kr text-3xl sm:text-4xl font-bold text-[#17304d] tracking-tight">${escapeHtml(card.word)}</p>
             ${showPronunciation && card.pron
-              ? `<p class="text-sm font-medium text-[#647084] tracking-wide">[ ${escapeHtml(card.pron)} ]</p>`
+              ? `<p class="text-sm font-medium text-[#54708f] tracking-wide">[ ${escapeHtml(card.pron)} ]</p>`
               : ''
             }
             ${isCardFlipped
-              ? `<div class="pt-3 border-t border-[#e6e2da] space-y-1.5">
-                  <p class="text-lg font-semibold text-[#334e8c]">${escapeHtml(card.meaning)}</p>
-                  ${card.example ? `<p class="text-sm text-[#3d4657] kr">${escapeHtml(card.example)}</p>` : ''}
+              ? `<div class="pt-3 border-t border-[#cfe2f5] space-y-1.5">
+                  <p class="text-lg font-semibold text-[#2b7cc2]">${escapeHtml(card.meaning)}</p>
+                  ${card.example ? `<p class="text-sm text-[#2f4e6d] kr">${escapeHtml(card.example)}</p>` : ''}
                 </div>`
               : `<p class="text-xs text-[#8c96a6]">Nhấn vào thẻ để lật xem nghĩa &amp; ví dụ</p>`
             }
@@ -1384,7 +1600,7 @@
                 </button>
               </div>`
             : `<button type="button" id="btnShowAnswer"
-                class="w-full sm:w-auto px-6 py-2 rounded-xl bg-[#334e8c] text-white text-sm font-medium hover:bg-[#293f73] transition">
+                class="w-full sm:w-auto px-6 py-2 rounded-xl bg-[#2b7cc2] text-white text-sm font-medium hover:bg-[#1f64a1] transition">
                 Xem nghĩa
               </button>`
           }
@@ -1406,8 +1622,8 @@
           <button type="button" data-vocab-topic="${escapeHtml(tp)}"
             class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition ${
               active
-                ? 'bg-[#334e8c] text-white border-[#334e8c]'
-                : 'bg-white text-[#647084] border-[#e6e2da] hover:bg-[#f4f2ec]'
+                ? 'bg-[#2b7cc2] text-white border-[#2b7cc2]'
+                : 'bg-white text-[#54708f] border-[#cfe2f5] hover:bg-[#eaf4fd]'
             }">
             ${escapeHtml(tp)} <span class="${active ? 'opacity-80' : 'text-[#8c96a6]'}">(${count})</span>
           </button>`;
@@ -1445,7 +1661,7 @@
 
       const list = document.getElementById('vocabList');
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="card p-6 text-center text-sm text-[#647084]">Không có từ vựng nào khớp bộ lọc.</div>`;
+        list.innerHTML = `<div class="card p-6 text-center text-sm text-[#54708f]">Không có từ vựng nào khớp bộ lọc.</div>`;
         return;
       }
 
@@ -1464,7 +1680,7 @@
           const boxCls = box >= 5
             ? 'bg-[#edf6f1] text-[#2f6349] border-[#cce6d8]'
             : box >= 3
-              ? 'bg-[#eef2fa] text-[#334e8c] border-[#d6e0f5]'
+              ? 'bg-[#e5f2fd] text-[#2b7cc2] border-[#c5dff6]'
               : 'bg-[#fdf6e9] text-[#945e13] border-[#ebd7b0]';
 
           return `
@@ -1472,10 +1688,10 @@
               <div class="space-y-1">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <p class="kr font-bold text-base text-[#1e2430]">${escapeHtml(v.word)}</p>
-                    ${v.pron ? `<p class="text-xs text-[#647084]">[ ${escapeHtml(v.pron)} ]</p>` : ''}
+                    <p class="kr font-bold text-base text-[#17304d]">${escapeHtml(v.word)}</p>
+                    ${v.pron ? `<p class="text-xs text-[#54708f]">[ ${escapeHtml(v.pron)} ]</p>` : ''}
                     <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                      <p class="text-sm text-[#334e8c] font-medium">${escapeHtml(v.meaning)}</p>
+                      <p class="text-sm text-[#2b7cc2] font-medium">${escapeHtml(v.meaning)}</p>
                       ${v.pos ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#fdf0ef] text-[#b14c45]">${escapeHtml(v.pos)}</span>` : ''}
                     </div>
                   </div>
@@ -1483,7 +1699,7 @@
                     Hộp ${box}/5
                   </span>
                 </div>
-                ${v.example ? `<p class="text-xs text-[#3d4657] kr pt-1">${escapeHtml(v.example)}</p>` : ''}
+                ${v.example ? `<p class="text-xs text-[#2f4e6d] kr pt-1">${escapeHtml(v.example)}</p>` : ''}
               </div>
               <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#f2efe9] text-[11px] text-[#8c96a6]">
                 <span class="truncate">
@@ -1492,11 +1708,11 @@
                 </span>
                 <div class="flex items-center gap-0.5 shrink-0">
                   <button type="button" data-action="edit-vocab" data-id="${escapeHtml(v.id)}" title="Sửa từ"
-                    class="p-1.5 rounded-lg text-[#647084] hover:bg-[#f4f2ec] hover:text-[#1e2430]">
+                    class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#eaf4fd] hover:text-[#17304d]">
                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                   </button>
                   <button type="button" data-action="delete-vocab" data-id="${escapeHtml(v.id)}" title="Xóa từ"
-                    class="p-1.5 rounded-lg text-[#647084] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
+                    class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>
                 </div>
@@ -1508,8 +1724,8 @@
         return `
           <div class="space-y-2.5">
             <div class="flex items-center justify-between px-1">
-              <h3 class="text-sm font-bold text-[#1e2430]">${escapeHtml(tp)}</h3>
-              <span class="text-xs text-[#647084]">${items.length} từ</span>
+              <h3 class="text-sm font-bold text-[#17304d]">${escapeHtml(tp)}</h3>
+              <span class="text-xs text-[#54708f]">${items.length} từ</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               ${cardsHtml}
@@ -1527,8 +1743,8 @@
           <button type="button" data-category="${escapeHtml(cat)}"
             class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap border transition ${
               active
-                ? 'bg-[#334e8c] text-white border-[#334e8c]'
-                : 'bg-white text-[#647084] border-[#e6e2da] hover:bg-[#f4f2ec]'
+                ? 'bg-[#2b7cc2] text-white border-[#2b7cc2]'
+                : 'bg-white text-[#54708f] border-[#cfe2f5] hover:bg-[#eaf4fd]'
             }">
             ${escapeHtml(cat)}
           </button>`;
@@ -1553,7 +1769,7 @@
       const grid = document.getElementById('linksGrid');
       if (filtered.length === 0) {
         grid.innerHTML = `
-          <div class="md:col-span-2 card p-8 text-center text-sm text-[#647084]">
+          <div class="md:col-span-2 card p-8 text-center text-sm text-[#54708f]">
             Không tìm thấy link nào phù hợp. Thử đổi bộ lọc hoặc nhấn <strong>Thêm link mới</strong>.
           </div>`;
         return;
@@ -1569,9 +1785,9 @@
             <div class="space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <a href="${escapeHtml(safeUrl(link.url))}" target="_blank" rel="noopener noreferrer"
-                  class="font-semibold text-[#1e2430] hover:text-[#334e8c] transition text-sm leading-snug inline-flex items-start gap-1.5 group">
+                  class="font-semibold text-[#17304d] hover:text-[#2b7cc2] transition text-sm leading-snug inline-flex items-start gap-1.5 group">
                   <span>${escapeHtml(link.title)}</span>
-                  <i data-lucide="external-link" class="w-3.5 h-3.5 mt-0.5 text-[#8c96a6] group-hover:text-[#334e8c] shrink-0"></i>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 mt-0.5 text-[#8c96a6] group-hover:text-[#2b7cc2] shrink-0"></i>
                 </a>
                 <button type="button" data-action="cycle-status" data-id="${escapeHtml(link.id)}"
                   title="Nhấn để đổi trạng thái"
@@ -1579,22 +1795,22 @@
                   ${st.label}
                 </button>
               </div>
-              <p class="text-xs text-[#647084] truncate">${escapeHtml(getHostname(link.url))}</p>
-              ${link.note ? `<p class="text-sm text-[#3d4657] leading-relaxed kr">${escapeHtml(link.note)}</p>` : ''}
+              <p class="text-xs text-[#54708f] truncate">${escapeHtml(getHostname(link.url))}</p>
+              ${link.note ? `<p class="text-sm text-[#2f4e6d] leading-relaxed kr">${escapeHtml(link.note)}</p>` : ''}
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#f2efe9]">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] px-2 py-0.5 rounded-md bg-[#f4f2ec] text-[#4b5563]">${escapeHtml(link.category)}</span>
-                ${stageLabel ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-[#eef2fa] text-[#334e8c]">${escapeHtml(stageLabel)}</span>` : ''}
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-[#eaf4fd] text-[#4b5563]">${escapeHtml(link.category)}</span>
+                ${stageLabel ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-[#e5f2fd] text-[#2b7cc2]">${escapeHtml(stageLabel)}</span>` : ''}
               </div>
               <div class="flex items-center gap-1">
                 <button type="button" data-action="edit-link" data-id="${escapeHtml(link.id)}" title="Sửa link"
-                  class="p-1.5 rounded-lg text-[#647084] hover:bg-[#f4f2ec] hover:text-[#1e2430]">
+                  class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#eaf4fd] hover:text-[#17304d]">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
                 <button type="button" data-action="delete-link" data-id="${escapeHtml(link.id)}" title="Xóa link"
-                  class="p-1.5 rounded-lg text-[#647084] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
+                  class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -1616,7 +1832,7 @@
       const grid = document.getElementById('notesGrid');
       if (filtered.length === 0) {
         grid.innerHTML = `
-          <div class="md:col-span-2 card p-8 text-center text-sm text-[#647084]">
+          <div class="md:col-span-2 card p-8 text-center text-sm text-[#54708f]">
             Chưa có ghi chú phù hợp. Nhấn <strong>Tạo ghi chú</strong> để lưu kiến thức mới.
           </div>`;
         return;
@@ -1626,20 +1842,20 @@
         <article class="card p-4 flex flex-col justify-between gap-3">
           <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
-              <h3 class="font-semibold text-sm text-[#1e2430] leading-snug">${escapeHtml(note.title)}</h3>
+              <h3 class="font-semibold text-sm text-[#17304d] leading-snug">${escapeHtml(note.title)}</h3>
               <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#fdf0ef] text-[#c85a53] shrink-0">${escapeHtml(note.tag || 'Khác')}</span>
             </div>
-            <p class="text-sm text-[#3d4657] whitespace-pre-wrap leading-relaxed kr">${escapeHtml(note.body)}</p>
+            <p class="text-sm text-[#2f4e6d] whitespace-pre-wrap leading-relaxed kr">${escapeHtml(note.body)}</p>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-[#f2efe9]">
             <span class="text-[11px] text-[#8c96a6]">${escapeHtml(note.updatedAt || '')}</span>
             <div class="flex items-center gap-1">
               <button type="button" data-action="edit-note" data-id="${escapeHtml(note.id)}" title="Sửa ghi chú"
-                class="p-1.5 rounded-lg text-[#647084] hover:bg-[#f4f2ec] hover:text-[#1e2430]">
+                class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#eaf4fd] hover:text-[#17304d]">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
               <button type="button" data-action="delete-note" data-id="${escapeHtml(note.id)}" title="Xóa ghi chú"
-                class="p-1.5 rounded-lg text-[#647084] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
+                class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -1661,6 +1877,7 @@
       renderFlashcard();
       renderVocabList();
       renderLinks();
+      if (typeof renderTimerSection === 'function') renderTimerSection();
       renderNotes();
       refreshIcons();
     }
@@ -1670,9 +1887,9 @@
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.classList.toggle('active', isActive);
-        btn.classList.toggle('text-[#647084]', !isActive);
+        btn.classList.toggle('text-[#54708f]', !isActive);
       });
-      ['roadmap', 'vocab', 'links', 'notes', 'guide'].forEach(t => {
+      ['roadmap', 'vocab', 'timer', 'links', 'notes'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
       refreshIcons();
@@ -1687,7 +1904,7 @@
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
       btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
     });
-    ['vocabModal', 'linkModal', 'stageModal', 'noteModal', 'confirmModal', 'syncModal', 'aiModal'].forEach(id => {
+    ['vocabModal', 'linkModal', 'stageModal', 'noteModal', 'confirmModal', 'syncModal', 'aiModal', 'milestoneModal'].forEach(id => {
       document.getElementById(id).addEventListener('click', e => {
         if (e.target.id === id) closeModal(id);
       });
@@ -2220,7 +2437,7 @@
       const ind = document.getElementById('saveIndicator');
 
       let dotCls = 'bg-[#8c96a6]';
-      let boxCls = 'bg-[#f4f2ec] text-[#4b5563]';
+      let boxCls = 'bg-[#eaf4fd] text-[#4b5563]';
       if (tone === 'ok') {
         dotCls = 'bg-[#3f7a5c]';
         boxCls = 'bg-[#edf6f1] text-[#2f6349]';
@@ -2449,7 +2666,7 @@
       if (dot) dot.className = 'w-1.5 h-1.5 rounded-full ' + (hasKey ? 'bg-[#3f7a5c]' : 'bg-[#8c96a6]');
       if (lbl) lbl.textContent = hasKey ? 'AI đã sẵn sàng' : 'Cài đặt AI';
       if (box) {
-        box.className = 'text-xs px-3 py-2 rounded-lg ' + (hasKey ? 'bg-[#edf6f1] text-[#2f6349]' : 'bg-[#f4f2ec] text-[#4b5563]');
+        box.className = 'text-xs px-3 py-2 rounded-lg ' + (hasKey ? 'bg-[#edf6f1] text-[#2f6349]' : 'bg-[#eaf4fd] text-[#4b5563]');
         box.textContent = hasKey ? 'Đã lưu Gemini API Key trên trình duyệt máy này.' : 'Chưa gắn Gemini API Key.';
       }
     }
@@ -2614,6 +2831,478 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
       }
     });
 
+    // ============================
+    // Study Timer, Streak & Freeze (+2/week cumulative)
+    // ============================
+    let timerInterval = null;
+    let timerRunning = false;
+    let sessionSeconds = 0;
+
+    function getIsoWeekKey(dateObj) {
+      const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function parseIsoDate(str) {
+      const parts = String(str).split('-').map(Number);
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0, 0);
+    }
+
+    function formatIsoDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function grantWeeklyFreezesIfNeeded() {
+      const currentWeek = getIsoWeekKey(new Date());
+      if (!state.studyLog.lastFreezeWeek) {
+        state.studyLog.lastFreezeWeek = currentWeek;
+        return false;
+      }
+      if (state.studyLog.lastFreezeWeek === currentWeek) return false;
+
+      // Count weeks elapsed since lastFreezeWeek (capped safely at 12 weeks)
+      const [ly, lw] = state.studyLog.lastFreezeWeek.split('-W').map(Number);
+      const [cy, cw] = currentWeek.split('-W').map(Number);
+      let diffWeeks = (cy - ly) * 52 + (cw - lw);
+      if (diffWeeks > 0) {
+        diffWeeks = Math.min(diffWeeks, 12);
+        state.studyLog.freezeCount = (state.studyLog.freezeCount || 0) + (diffWeeks * 2);
+        state.studyLog.lastFreezeWeek = currentWeek;
+        return true;
+      }
+      return false;
+    }
+
+    function computeStreakStats() {
+      const log = state.studyLog;
+      const target = Number(log.targetMinutes) || 60;
+      const map = log.minutesByDate || {};
+      const frozenSet = new Set(log.frozenDates || []);
+      const todayStr = todayKey();
+      const todayMins = Math.floor(Number(map[todayStr] || 0));
+
+      const completedDates = Object.keys(map)
+        .filter(k => Number(map[k] || 0) >= target)
+        .sort();
+      const totalSessions = completedDates.length;
+
+      // Walk backward from today (or yesterday if today isn't completed yet)
+      // Automatically track consecutive days using completedDates + frozenDates
+      let current = 0;
+      const cursor = new Date();
+      cursor.setHours(12, 0, 0, 0);
+      if (todayMins < target) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      const completedSet = new Set(completedDates);
+      for (let i = 0; i < 400; i++) {
+        const key = formatIsoDate(cursor);
+        if (completedSet.has(key) || frozenSet.has(key)) {
+          if (completedSet.has(key)) current += 1;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+
+      // Auto-consume freeze tickets for missed days right before yesterday when user opens the app
+      if (completedDates.length > 0 && log.freezeCount > 0) {
+        const lastCompleted = parseIsoDate(completedDates[completedDates.length - 1]);
+        const yesterday = new Date();
+        yesterday.setHours(12, 0, 0, 0);
+        yesterday.setDate(yesterday.getDate() - 1);
+
+        if (lastCompleted && lastCompleted < yesterday) {
+          const missing = [];
+          const check = new Date(lastCompleted);
+          check.setDate(check.getDate() + 1);
+          while (check <= yesterday) {
+            const k = formatIsoDate(check);
+            if (!completedSet.has(k) && !frozenSet.has(k)) missing.push(k);
+            check.setDate(check.getDate() + 1);
+          }
+          if (missing.length > 0 && missing.length <= log.freezeCount) {
+            missing.forEach(k => {
+              log.frozenDates.push(k);
+              frozenSet.add(k);
+            });
+            log.freezeCount -= missing.length;
+            saveState();
+            // Recalculate current streak after applying freezes
+            current = 0;
+            const c2 = new Date();
+            c2.setHours(12, 0, 0, 0);
+            if (todayMins < target) c2.setDate(c2.getDate() - 1);
+            for (let i = 0; i < 400; i++) {
+              const key = formatIsoDate(c2);
+              if (completedSet.has(key) || frozenSet.has(key)) {
+                if (completedSet.has(key)) current += 1;
+                c2.setDate(c2.getDate() - 1);
+              } else break;
+            }
+          }
+        }
+      }
+
+      if (current > (log.bestStreak || 0)) {
+        log.bestStreak = current;
+      }
+
+      return {
+        current,
+        best: log.bestStreak || 0,
+        totalSessions,
+        todayMins,
+        target,
+        freezes: log.freezeCount || 0
+      };
+    }
+
+    function formatHMS(totalSec) {
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return [h, m, s].map(n => String(n).padStart(2, '0')).join(':');
+    }
+
+    function renderTimerSection() {
+      const sel = document.getElementById('studyTargetSelect');
+      if (!sel) return;
+      sel.value = String(state.studyLog.targetMinutes || 60);
+
+      const st = computeStreakStats();
+      const liveMins = st.todayMins + Math.floor(sessionSeconds / 60);
+      const pct = Math.min(100, Math.round((liveMins / st.target) * 100));
+
+      document.getElementById('timerDisplay').textContent = formatHMS(sessionSeconds);
+      document.getElementById('timerTodaySummary').innerHTML = `Đã học hôm nay: <strong>${liveMins}</strong> / ${st.target} phút (${pct}%)`;
+      document.getElementById('timerProgressBar').style.width = pct + '%';
+
+      const pill = document.getElementById('timerStatusPill');
+      const toggleBtn = document.getElementById('btnTimerToggle');
+      if (timerRunning) {
+        pill.textContent = 'Đang bấm giờ...';
+        pill.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#edf6f1] text-[#2f6349]';
+        toggleBtn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i><span>Tạm dừng</span>';
+      } else {
+        pill.textContent = sessionSeconds > 0 ? 'Đang tạm dừng' : 'Sẵn sàng';
+        pill.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#eaf4fd] text-[#54708f]';
+        toggleBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Bắt đầu</span>';
+      }
+
+      document.getElementById('streakCurrentVal').textContent = `${st.current} ngày`;
+      document.getElementById('streakFreezeVal').textContent = `${st.freezes} vé`;
+      document.getElementById('totalSessionsVal').textContent = `${st.totalSessions} buổi`;
+      document.getElementById('streakBestVal').textContent = `${st.best} ngày`;
+
+      const noteBox = document.getElementById('streakNoteBox');
+      if (st.todayMins >= st.target) {
+        noteBox.className = 'text-xs px-3 py-2.5 rounded-xl bg-[#edf6f1] border border-[#cce6d8] text-[#2f6349] leading-relaxed';
+        noteBox.textContent = `Hôm nay bạn đã học đủ ${st.target} phút và giữ vững chuỗi rồi! Tuyệt vời.`;
+      } else {
+        const remain = st.target - st.todayMins;
+        noteBox.className = 'text-xs px-3 py-2.5 rounded-xl bg-[#f2f8fe] border border-[#cfe2f5] text-[#4b5563] leading-relaxed';
+        noteBox.textContent = `Còn thiếu ${remain} phút nữa là đủ mốc buổi hôm nay. Bạn đang có ${st.freezes} vé giữ chuỗi (tự động +2 vé mỗi tuần, không xài sẽ cộng dồn).`;
+      }
+
+      renderMilestones(st.totalSessions);
+    }
+
+    function renderMilestones(totalSessions) {
+      const container = document.getElementById('milestonesList');
+      if (!container) return;
+      const items = [...(state.milestones || [])].sort((a, b) => a.target - b.target);
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[#54708f] py-2">Chưa có mốc thưởng nào. Nhấn <strong>Thêm mốc</strong> để tự tạo động lực.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map(ms => {
+        const pct = Math.min(100, Math.round((totalSessions / Math.max(1, ms.target)) * 100));
+        const reached = totalSessions >= ms.target;
+        return `
+          <div class="rounded-xl border border-[#cfe2f5] p-3.5 space-y-2 ${ms.claimed ? 'bg-[#edf6f1]/60' : 'bg-[#f2f8fe]'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full ${reached ? 'bg-[#edf6f1] text-[#2f6349]' : 'bg-[#e5f2fd] text-[#2b7cc2]'}">
+                    ${ms.target} buổi
+                  </span>
+                  <span class="text-sm font-semibold text-[#17304d] ${ms.claimed ? 'line-through opacity-70' : ''}">${escapeHtml(ms.reward)}</span>
+                </div>
+                <p class="text-[11px] text-[#54708f] mt-1">${totalSessions} / ${ms.target} buổi (${pct}%)</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${reached ? `
+                  <button type="button" data-action="toggle-milestone" data-id="${escapeHtml(ms.id)}"
+                    class="text-[11px] font-medium px-2 py-1 rounded-lg border ${ms.claimed ? 'border-[#cce6d8] bg-white text-[#2f6349]' : 'border-[#2b7cc2] bg-[#2b7cc2] text-white'}">
+                    ${ms.claimed ? 'Đã nhận' : 'Nhận thưởng'}
+                  </button>` : ''}
+                <button type="button" data-action="edit-milestone" data-id="${escapeHtml(ms.id)}" title="Sửa mốc"
+                  class="p-1.5 rounded-lg text-[#54708f] hover:bg-white hover:text-[#17304d]">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-action="delete-milestone" data-id="${escapeHtml(ms.id)}" title="Xóa mốc"
+                  class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#fdf0ef] hover:text-[#c85a53]">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div class="progress-track h-1.5">
+              <div class="progress-fill h-full" style="width: ${pct}%; background: ${reached ? '#3f7a5c' : '#2b7cc2'}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addMinutesToToday(mins) {
+      if (mins <= 0) return;
+      const k = todayKey();
+      const prev = Number(state.studyLog.minutesByDate[k] || 0);
+      const target = Number(state.studyLog.targetMinutes) || 60;
+      state.studyLog.minutesByDate[k] = prev + mins;
+      saveState();
+      renderAll();
+      if (prev < target && prev + mins >= target) {
+        showToast(`Chúc mừng! Bạn đã đủ ${target} phút hôm nay và giữ vững chuỗi!`);
+      } else {
+        showToast(`Đã cộng ${mins} phút vào hôm nay.`);
+      }
+    }
+
+    document.getElementById('studyTargetSelect').addEventListener('change', e => {
+      state.studyLog.targetMinutes = Number(e.target.value) || 60;
+      saveState();
+      renderAll();
+      showToast(`Đã đặt mốc ${state.studyLog.targetMinutes} phút/buổi.`);
+    });
+
+    document.getElementById('btnTimerToggle').addEventListener('click', () => {
+      if (timerRunning) {
+        timerRunning = false;
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = null;
+      } else {
+        timerRunning = true;
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          sessionSeconds += 1;
+          document.getElementById('timerDisplay').textContent = formatHMS(sessionSeconds);
+          if (sessionSeconds % 60 === 0) renderTimerSection();
+        }, 1000);
+      }
+      renderTimerSection();
+      refreshIcons();
+    });
+
+    document.getElementById('btnTimerSaveReset').addEventListener('click', () => {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      timerRunning = false;
+      const mins = Math.round(sessionSeconds / 60);
+      if (mins <= 0 && sessionSeconds < 30) {
+        showToast('Chưa đủ 1 phút để lưu phiên.');
+        renderTimerSection();
+        refreshIcons();
+        return;
+      }
+      sessionSeconds = 0;
+      addMinutesToToday(Math.max(1, mins));
+    });
+
+    document.querySelectorAll('[data-add-mins]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        addMinutesToToday(Number(btn.dataset.addMins) || 0);
+      });
+    });
+
+    document.getElementById('btnAddMilestone').addEventListener('click', () => {
+      document.getElementById('milestoneModalTitle').textContent = 'Thêm mốc tự thưởng';
+      document.getElementById('milestoneId').value = '';
+      document.getElementById('milestoneTarget').value = '';
+      document.getElementById('milestoneReward').value = '';
+      openModal('milestoneModal');
+    });
+
+    document.getElementById('milestoneForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('milestoneId').value;
+      const target = Math.max(1, Number(document.getElementById('milestoneTarget').value) || 50);
+      const reward = document.getElementById('milestoneReward').value.trim();
+      if (!reward) return;
+
+      if (id) {
+        const ms = state.milestones.find(x => x.id === id);
+        if (ms) { ms.target = target; ms.reward = reward; }
+        showToast('Đã cập nhật mốc thưởng.');
+      } else {
+        state.milestones.push({ id: uid('ms'), target, reward, claimed: false });
+        showToast('Đã thêm mốc thưởng mới.');
+      }
+      saveState();
+      closeModal('milestoneModal');
+      renderAll();
+    });
+
+    document.getElementById('milestonesList').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const ms = state.milestones.find(x => x.id === id);
+      if (!ms) return;
+
+      if (btn.dataset.action === 'toggle-milestone') {
+        ms.claimed = !ms.claimed;
+        saveState();
+        renderAll();
+        showToast(ms.claimed ? 'Đã đánh dấu nhận thưởng!' : 'Đã mở lại mốc thưởng.');
+      } else if (btn.dataset.action === 'edit-milestone') {
+        document.getElementById('milestoneModalTitle').textContent = 'Sửa mốc tự thưởng';
+        document.getElementById('milestoneId').value = ms.id;
+        document.getElementById('milestoneTarget').value = ms.target;
+        document.getElementById('milestoneReward').value = ms.reward;
+        openModal('milestoneModal');
+      } else if (btn.dataset.action === 'delete-milestone') {
+        askConfirm('Xóa mốc thưởng?', `Xóa mốc "${ms.target} buổi · ${ms.reward}"?`, () => {
+          state.milestones = state.milestones.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          showToast('Đã xóa mốc thưởng.');
+        });
+      }
+    });
+
+    // ============================
+    // AI Grammar Helper (Text or Book Photo)
+    // ============================
+    let pendingGrammarImgBase64 = '';
+    let pendingGrammarImgMime = '';
+
+    document.getElementById('btnOpenAiFromNotes').addEventListener('click', () => {
+      document.getElementById('aiApiKey').value = loadAiKey();
+      refreshAiUI();
+      openModal('aiModal');
+    });
+
+    document.getElementById('grammarImageInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+        if (match) {
+          pendingGrammarImgMime = match[1];
+          pendingGrammarImgBase64 = match[2];
+          document.getElementById('grammarImageName').textContent = file.name || 'Ảnh trang sách';
+          const wrap = document.getElementById('grammarImagePreviewWrap');
+          wrap.classList.remove('hidden');
+          wrap.classList.add('flex');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btnRemoveGrammarImage').addEventListener('click', () => {
+      pendingGrammarImgBase64 = '';
+      pendingGrammarImgMime = '';
+      document.getElementById('grammarImageInput').value = '';
+      const wrap = document.getElementById('grammarImagePreviewWrap');
+      wrap.classList.add('hidden');
+      wrap.classList.remove('flex');
+    });
+
+    async function analyzeGrammarWithAI(userText, imgBase64, imgMime) {
+      const key = loadAiKey();
+      if (!key) {
+        refreshAiUI();
+        openModal('aiModal');
+        showToast('Hãy dán Gemini API Key trước để dùng AI nhé.');
+        return null;
+      }
+
+      const instruction = `Bạn là giáo viên tiếng Hàn dạy cho người Việt mới bắt đầu.
+Hãy đọc nội dung ngữ pháp từ ghi chú chữ hoặc ảnh trang sách dưới đây, rồi tóm tắt ngắn gọn, dễ hiểu để người học mang đi ôn lại mọi lúc.
+${userText ? 'Yêu cầu / ghi chú người học: "' + userText + '"' : ''}
+Trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown):
+{
+  "title": "Tên ngắn gọn của cấu trúc ngữ pháp hoặc mẹo học",
+  "tag": "chọn đúng 1 trong: Ngữ pháp | Từ vựng | Phát âm | Mẹo học | Khác",
+  "body": "Giải thích công thức, cách dùng ngắn gọn và 2-3 ví dụ tiếng Hàn kèm nghĩa tiếng Việt (dùng xuống dòng \n để dễ đọc)"
+}`;
+
+      const parts = [{ text: instruction }];
+      if (imgBase64 && imgMime) {
+        parts.push({ inlineData: { mimeType: imgMime, data: imgBase64 } });
+      }
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!res.ok) {
+        throw new Error('AI không phản hồi (HTTP ' + res.status + '). Kiểm tra lại API Key.');
+      }
+      const data = await res.json();
+      const rawText = data.candidates && data.candidates[0] && data.candidates[0].content &&
+        data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
+        data.candidates[0].content.parts[0].text;
+      if (!rawText) throw new Error('AI không trả về dữ liệu hợp lệ.');
+
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      return JSON.parse(cleaned);
+    }
+
+    document.getElementById('btnQuickGrammarAi').addEventListener('click', async () => {
+      const inputEl = document.getElementById('quickGrammarInput');
+      const val = inputEl.value.trim();
+      if (!val && !pendingGrammarImgBase64) {
+        showToast('Nhập mẫu ngữ pháp hoặc chọn ảnh trang sách trước nhé.');
+        inputEl.focus();
+        return;
+      }
+      const btn = document.getElementById('btnQuickGrammarAi');
+      const lbl = document.getElementById('quickGrammarAiLabel');
+      btn.disabled = true;
+      lbl.textContent = 'Đang đọc...';
+      try {
+        const info = await analyzeGrammarWithAI(val, pendingGrammarImgBase64, pendingGrammarImgMime);
+        if (info) {
+          document.getElementById('noteModalTitle').textContent = 'Kiểm tra & lưu ghi chú từ AI';
+          document.getElementById('noteId').value = '';
+          document.getElementById('noteTitle').value = info.title || val || 'Ngữ pháp mới';
+          const tagSel = document.getElementById('noteTag');
+          if (info.tag && Array.from(tagSel.options).some(o => o.value === info.tag)) tagSel.value = info.tag;
+          else tagSel.value = 'Ngữ pháp';
+          document.getElementById('noteBody').value = info.body || '';
+          inputEl.value = '';
+          pendingGrammarImgBase64 = '';
+          pendingGrammarImgMime = '';
+          document.getElementById('grammarImageInput').value = '';
+          document.getElementById('grammarImagePreviewWrap').classList.add('hidden');
+          openModal('noteModal');
+        }
+      } catch (err) {
+        showToast(err.message || 'Lỗi khi gọi AI.');
+      } finally {
+        btn.disabled = false;
+        lbl.textContent = 'AI tóm tắt';
+      }
+    });
+
+    grantWeeklyFreezesIfNeeded();
     refreshAiUI();
 
     // Init
