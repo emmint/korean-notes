@@ -399,8 +399,8 @@
           </select>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="vocabTopicChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 flex-1 min-w-0"></div>
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div id="vocabTopicChips" class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0"></div>
           <button id="btnAutoRegroupTopics" type="button" title="Dùng AI phân loại lại toàn bộ từ vựng cũ vào 13 chủ đề mới chuẩn hơn"
             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#c5dff6] bg-[#e5f2fd] text-[#2b7cc2] text-xs font-medium hover:bg-[#d6ebfc] transition shrink-0">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -440,7 +440,7 @@
             <option value="done">Đã xong</option>
           </select>
         </div>
-        <div id="linkCategoryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="linkCategoryChips" class="flex flex-wrap items-center gap-1.5"></div>
       </div>
 
       <div id="linksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
@@ -1918,14 +1918,20 @@
       refreshIcons();
     }
 
+    const TAB_STORAGE_KEY = 'korean_study_active_tab_v1';
+    const TOPIC_STORAGE_KEY = 'korean_study_active_topic_v1';
+
     function switchTab(tab) {
+      const validTabs = ['roadmap', 'vocab', 'timer', 'links', 'notes'];
+      if (!validTabs.includes(tab)) tab = 'roadmap';
       activeTab = tab;
+      try { localStorage.setItem(TAB_STORAGE_KEY, tab); } catch (e) {}
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.classList.toggle('active', isActive);
         btn.classList.toggle('text-[#54708f]', !isActive);
       });
-      ['roadmap', 'vocab', 'timer', 'links', 'notes'].forEach(t => {
+      validTabs.forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
       refreshIcons();
@@ -2126,6 +2132,7 @@
       const btn = e.target.closest('button[data-vocab-topic]');
       if (!btn) return;
       selectedVocabTopic = btn.dataset.vocabTopic;
+      try { localStorage.setItem(TOPIC_STORAGE_KEY, selectedVocabTopic); } catch (e) {}
       currentCardId = null;
       isCardFlipped = false;
       renderFlashcard();
@@ -3548,6 +3555,14 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
 
     grantWeeklyFreezesIfNeeded();
     refreshAiUI();
+
+    // Restore last active tab & topic across reloads
+    try {
+      const savedTopic = localStorage.getItem(TOPIC_STORAGE_KEY);
+      if (savedTopic) selectedVocabTopic = savedTopic;
+      const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
+      if (savedTab) switchTab(savedTab);
+    } catch (e) {}
 
     // Init
     renderAll();
