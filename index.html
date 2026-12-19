@@ -3900,7 +3900,7 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
                 </div>
               </div>
               <div class="draw-canvas-wrap h-52 w-full">
-                ${quizShowGuide ? `<div class="draw-guide-text kr text-7xl sm:text-8xl">${escapeHtml(card.word)}</div>` : ''}
+                <div id="drawGuideText" class="draw-guide-text kr text-7xl sm:text-8xl ${quizShowGuide ? '' : 'hidden'}">${escapeHtml(card.word)}</div>
                 <canvas id="hangulDrawCanvas" class="w-full h-full block cursor-crosshair"></canvas>
               </div>
               ${card.example ? `<p class="text-xs text-[#2f4e6d] kr text-center">${escapeHtml(card.example)}</p>` : ''}
@@ -4023,7 +4023,10 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       }
       if (e.target.closest('#btnToggleGuide')) {
         quizShowGuide = !quizShowGuide;
-        renderQuizSection();
+        const guideEl = document.getElementById('drawGuideText');
+        if (guideEl) guideEl.classList.toggle('hidden', !quizShowGuide);
+        const guideBtn = document.getElementById('btnToggleGuide');
+        if (guideBtn) guideBtn.textContent = quizShowGuide ? 'Ẩn chữ mờ' : 'Hiện chữ mờ';
         return;
       }
       if (e.target.closest('#btnClearCanvas')) {
