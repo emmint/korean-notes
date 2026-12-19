@@ -174,6 +174,29 @@
       font-weight: 700;
       letter-spacing: 0.06em;
     }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    .draw-canvas-wrap,
+    #hangulDrawCanvas {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+    }
+    @media (max-width: 768px) {
+      input[type="text"],
+      input[type="url"],
+      input[type="password"],
+      input[type="number"],
+      input:not([type]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -3782,7 +3805,12 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
         return { x: ev.clientX - r.left, y: ev.clientY - r.top };
       }
 
+      canvas.addEventListener('touchstart', ev => ev.preventDefault(), { passive: false });
+      canvas.addEventListener('touchmove', ev => ev.preventDefault(), { passive: false });
+      canvas.addEventListener('contextmenu', ev => ev.preventDefault());
+
       canvas.onpointerdown = ev => {
+        ev.preventDefault();
         drawing = true;
         canvas.setPointerCapture(ev.pointerId);
         const p = getPos(ev);
@@ -3795,6 +3823,7 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       };
       canvas.onpointermove = ev => {
         if (!drawing) return;
+        ev.preventDefault();
         const p = getPos(ev);
         ctx.beginPath();
         ctx.moveTo(lastX, lastY);
