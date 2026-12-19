@@ -150,6 +150,30 @@
       position: relative;
       z-index: 1;
     }
+    .draw-canvas-wrap {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(43, 124, 194, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(43, 124, 194, 0.14) 1px, transparent 1px);
+      background-size: 50% 50%;
+      border: 1.5px solid #b4d4f2;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .draw-guide-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      color: rgba(43, 124, 194, 0.16);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -212,6 +236,10 @@
         <button data-tab="links" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
           <i data-lucide="bookmark" class="w-4 h-4"></i>
           Kho link
+        </button>
+        <button data-tab="quiz" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i>
+          Trả từ vựng
         </button>
         <button data-tab="timer" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
           <i data-lucide="flame" class="w-4 h-4"></i>
@@ -444,6 +472,44 @@
       </div>
 
       <div id="linksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- TAB: QUIZ (ACTIVE RECALL & HANDWRITING) -->
+    <section id="tab-quiz" class="space-y-4 hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-bold text-[#17304d]">Trả từ vựng</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="quizTopicFilter" aria-label="Chọn chủ đề trả bài"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20">
+            <option value="Tất cả">Tất cả chủ đề</option>
+          </select>
+          <select id="quizPoolFilter" aria-label="Chọn nguồn từ"
+            class="px-3 py-1.5 text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20">
+            <option value="all">Toàn bộ từ</option>
+            <option value="due">Từ đến hạn hôm nay</option>
+          </select>
+          <button id="btnQuizSkip" type="button"
+            class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#2b7cc2] hover:bg-[#e5f2fd] transition">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+            Từ khác
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="btnQuizModeViToKr" type="button"
+          class="quiz-mode-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition bg-[#2b7cc2] text-white border-[#2b7cc2]">
+          Việt → Latinh → Viết 한글
+        </button>
+        <button id="btnQuizModeKrToVi" type="button"
+          class="quiz-mode-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition bg-white text-[#54708f] border-[#cfe2f5] hover:bg-[#e5f2fd]">
+          한글 → Latinh + Nghĩa Việt
+        </button>
+      </div>
+
+      <!-- Main Quiz Card -->
+      <div id="quizCardContainer" class="card p-5 sm:p-6 space-y-4"></div>
     </section>
 
     <!-- TAB: TIMER & STREAK -->
@@ -1856,12 +1922,31 @@
       }).join('');
     }
 
+    const expandedNoteExamples = new Set();
+
+    function splitNoteExample(note) {
+      if (note.example && String(note.example).trim()) {
+        return { main: String(note.body || '').trim(), ex: String(note.example).trim() };
+      }
+      const body = String(note.body || '');
+      // Match line starting with "Ví dụ", "VD", "Example", or "**Ví dụ"
+      const match = body.match(/(?:\r?\n)\s*(?:[-•*]\s*)?(?:\*\*)?(?:Ví\s*dụ|VD|Example)(?:\*\*)?(?=\s*[:\-–—.]|\s|$)[\s\S]*/i);
+      if (match && typeof match.index === 'number' && match.index > 0) {
+        return {
+          main: body.slice(0, match.index).trim(),
+          ex: match[0].trim()
+        };
+      }
+      return { main: body.trim(), ex: '' };
+    }
+
     function renderNotes() {
       const q = document.getElementById('noteSearch').value.trim().toLowerCase();
       const filtered = state.notes.filter(n =>
         !q ||
         n.title.toLowerCase().includes(q) ||
         n.body.toLowerCase().includes(q) ||
+        (n.example || '').toLowerCase().includes(q) ||
         (n.tag || '').toLowerCase().includes(q)
       );
 
@@ -1869,19 +1954,31 @@
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="md:col-span-2 card p-8 text-center text-sm text-[#54708f]">
-            Chưa có ghi chú phù hợp. Nhấn <strong>Tạo ghi chú</strong> để lưu kiến thức mới.
+            Chưa có ghi chú phù hợp. Nhấn <strong>Tạo ghi chú tay</strong> để lưu kiến thức mới.
           </div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(note => `
+      grid.innerHTML = filtered.map(note => {
+        const { main, ex } = splitNoteExample(note);
+        const isOpen = expandedNoteExamples.has(note.id);
+        return `
         <article class="card p-4 flex flex-col justify-between gap-3">
           <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
               <h3 class="font-semibold text-sm text-[#17304d] leading-snug">${escapeHtml(note.title)}</h3>
               <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#fdf0ef] text-[#c85a53] shrink-0">${escapeHtml(note.tag || 'Khác')}</span>
             </div>
-            <p class="text-sm text-[#2f4e6d] whitespace-pre-wrap leading-relaxed kr">${escapeHtml(note.body)}</p>
+            <p class="text-sm text-[#2f4e6d] whitespace-pre-wrap leading-relaxed kr">${escapeHtml(main)}</p>
+            ${ex ? `
+              <div class="pt-1 space-y-2">
+                <button type="button" data-action="toggle-note-ex" data-id="${escapeHtml(note.id)}"
+                  class="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-[#cfe2f5] bg-[#f2f8fe] text-[#2b7cc2] hover:bg-[#e5f2fd] transition">
+                  <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
+                  <span>${isOpen ? 'Ẩn ví dụ' : 'Xem ví dụ'}</span>
+                </button>
+                ${isOpen ? `<div class="rounded-xl bg-[#f2f8fe] border border-[#dcebf9] p-3 text-xs sm:text-sm text-[#2f4e6d] whitespace-pre-wrap leading-relaxed kr">${escapeHtml(ex)}</div>` : ''}
+              </div>` : ''}
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-[#f2efe9]">
             <span class="text-[11px] text-[#8c96a6]">${escapeHtml(note.updatedAt || '')}</span>
@@ -1897,7 +1994,8 @@
             </div>
           </div>
         </article>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function populateStageSelect(selectedId) {
@@ -1913,6 +2011,7 @@
       renderFlashcard();
       renderVocabList();
       renderLinks();
+      if (typeof renderQuizSection === 'function') renderQuizSection();
       if (typeof renderTimerSection === 'function') renderTimerSection();
       renderNotes();
       refreshIcons();
@@ -1922,7 +2021,7 @@
     const TOPIC_STORAGE_KEY = 'korean_study_active_topic_v1';
 
     function switchTab(tab) {
-      const validTabs = ['roadmap', 'vocab', 'timer', 'links', 'notes'];
+      const validTabs = ['roadmap', 'vocab', 'quiz', 'timer', 'links', 'notes'];
       if (!validTabs.includes(tab)) tab = 'roadmap';
       activeTab = tab;
       try { localStorage.setItem(TAB_STORAGE_KEY, tab); } catch (e) {}
@@ -2370,6 +2469,13 @@
       const note = state.notes.find(n => n.id === id);
       if (!note) return;
 
+      if (btn.dataset.action === 'toggle-note-ex') {
+        if (expandedNoteExamples.has(id)) expandedNoteExamples.delete(id);
+        else expandedNoteExamples.add(id);
+        renderNotes();
+        refreshIcons();
+        return;
+      }
       if (btn.dataset.action === 'edit-note') {
         document.getElementById('noteModalTitle').textContent = 'Sửa ghi chú';
         document.getElementById('noteId').value = note.id;
@@ -3555,6 +3661,405 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
 
     grantWeeklyFreezesIfNeeded();
     refreshAiUI();
+
+    // ============================
+    // Tab: Trả từ vựng (Active Recall + Hangul Canvas)
+    // ============================
+    let quizMode = 'vi_to_kr'; // 'vi_to_kr' | 'kr_to_vi'
+    let quizCurrentId = null;
+    let quizChecked = false;
+    let quizShowPad = false;
+    let quizShowGuide = true;
+    let quizRomOk = false;
+    let quizMeaningOk = false;
+    let quizLastRomInput = '';
+    let quizLastMeaningInput = '';
+
+    function normalizeRom(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[-_\s.,;:'"`~!@#$%^&*()\[\]{}]/g, '');
+    }
+
+    function normalizeVi(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/\([^)]*\)/g, '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isMeaningMatch(input, target) {
+      const inp = normalizeVi(input);
+      if (!inp) return false;
+      const parts = String(target || '')
+        .split(/[,;/]/)
+        .map(p => normalizeVi(p))
+        .filter(Boolean);
+      const fullNorm = normalizeVi(target);
+      if (inp === fullNorm) return true;
+      return parts.some(p => inp === p || (inp.length >= 2 && p.includes(inp)) || (p.length >= 2 && inp.includes(p)));
+    }
+
+    function getQuizPool() {
+      const topicSel = document.getElementById('quizTopicFilter');
+      const poolSel = document.getElementById('quizPoolFilter');
+      const tp = topicSel ? topicSel.value : 'Tất cả';
+      const poolType = poolSel ? poolSel.value : 'all';
+      const today = todayKey();
+      return state.vocab.filter(v => {
+        const matchTopic = tp === 'Tất cả' || (v.topic || 'Khác') === tp;
+        const matchDue = poolType !== 'due' || !v.nextReview || v.nextReview <= today;
+        return matchTopic && matchDue;
+      });
+    }
+
+    function pickRandomQuizCard(excludeId) {
+      const pool = getQuizPool();
+      if (pool.length === 0) {
+        quizCurrentId = null;
+        return null;
+      }
+      if (pool.length === 1) {
+        quizCurrentId = pool[0].id;
+        return pool[0];
+      }
+      const candidates = pool.filter(v => v.id !== excludeId);
+      const pick = candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+      quizCurrentId = pick.id;
+      return pick;
+    }
+
+    function updateQuizModeButtons() {
+      const b1 = document.getElementById('btnQuizModeViToKr');
+      const b2 = document.getElementById('btnQuizModeKrToVi');
+      if (!b1 || !b2) return;
+      if (quizMode === 'vi_to_kr') {
+        b1.className = 'quiz-mode-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition bg-[#2b7cc2] text-white border-[#2b7cc2]';
+        b2.className = 'quiz-mode-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition bg-white text-[#54708f] border-[#cfe2f5] hover:bg-[#e5f2fd]';
+      } else {
+        b2.className = 'quiz-mode-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition bg-[#2b7cc2] text-white border-[#2b7cc2]';
+        b1.className = 'quiz-mode-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition bg-white text-[#54708f] border-[#cfe2f5] hover:bg-[#e5f2fd]';
+      }
+    }
+
+    function populateQuizTopics() {
+      const sel = document.getElementById('quizTopicFilter');
+      if (!sel) return;
+      const prev = sel.value || 'Tất cả';
+      const used = Array.from(new Set(state.vocab.map(v => v.topic || 'Khác')));
+      const list = ['Tất cả', ...used];
+      sel.innerHTML = list.map(tp => `<option value="${escapeHtml(tp)}">${escapeHtml(tp === 'Tất cả' ? 'Tất cả chủ đề' : tp)}</option>`).join('');
+      sel.value = list.includes(prev) ? prev : 'Tất cả';
+    }
+
+    function initDrawCanvas() {
+      const canvas = document.getElementById('hangulDrawCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const w = Math.max(240, Math.round(rect.width || 320));
+      const h = Math.max(180, Math.round(rect.height || 200));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#17304d';
+      ctx.lineWidth = 6;
+
+      let drawing = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      function getPos(ev) {
+        const r = canvas.getBoundingClientRect();
+        return { x: ev.clientX - r.left, y: ev.clientY - r.top };
+      }
+
+      canvas.onpointerdown = ev => {
+        drawing = true;
+        canvas.setPointerCapture(ev.pointerId);
+        const p = getPos(ev);
+        lastX = p.x;
+        lastY = p.y;
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(lastX + 0.1, lastY + 0.1);
+        ctx.stroke();
+      };
+      canvas.onpointermove = ev => {
+        if (!drawing) return;
+        const p = getPos(ev);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        lastX = p.x;
+        lastY = p.y;
+      };
+      canvas.onpointerup = () => { drawing = false; };
+      canvas.onpointercancel = () => { drawing = false; };
+    }
+
+    function renderQuizSection() {
+      const container = document.getElementById('quizCardContainer');
+      if (!container) return;
+      populateQuizTopics();
+      updateQuizModeButtons();
+
+      const pool = getQuizPool();
+      if (state.vocab.length === 0) {
+        container.innerHTML = `<p class="text-sm text-[#54708f] text-center py-6">Chưa có từ vựng nào. Thêm từ ở tab <strong>Từ vựng (Nhai lại)</strong> trước nhé.</p>`;
+        return;
+      }
+      if (pool.length === 0) {
+        container.innerHTML = `<p class="text-sm text-[#54708f] text-center py-6">Không còn từ đến hạn trong chủ đề này. Đổi sang <strong>Toàn bộ từ</strong> để luyện tiếp.</p>`;
+        return;
+      }
+
+      let card = pool.find(v => v.id === quizCurrentId);
+      if (!card) {
+        card = pickRandomQuizCard(null);
+      }
+
+      const badges = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-white border border-[#cfe2f5] text-[#54708f]">Hộp ${card.box || 1}/5</span>
+            <span class="px-2 py-0.5 rounded-md bg-[#e5f2fd] text-[#2b7cc2]">${escapeHtml(card.topic || 'Khác')}</span>
+            ${card.pos ? `<span class="px-2 py-0.5 rounded-md bg-[#fdeff1] text-[#b14c45]">${escapeHtml(card.pos)}</span>` : ''}
+          </div>
+          <span class="text-[#54708f]">${pool.length} từ đang chọn</span>
+        </div>`;
+
+      const ratingBar = `
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#dcebf9]">
+          <button type="button" data-quiz-rate="again" data-id="${escapeHtml(card.id)}"
+            class="px-2.5 py-2.5 rounded-xl bg-[#fdf0ef] border border-[#e6c4c2] text-[#b14c45] text-xs font-semibold hover:bg-[#fae2e0] transition">
+            Chưa nhớ<br><span class="font-normal opacity-80">Hộp 1</span>
+          </button>
+          <button type="button" data-quiz-rate="keep" data-id="${escapeHtml(card.id)}"
+            class="px-2.5 py-2.5 rounded-xl bg-[#fff6e6] border border-[#ebd7b0] text-[#945e13] text-xs font-semibold hover:bg-[#f9ebd0] transition">
+            Hơi nhớ<br><span class="font-normal opacity-80">Giữ hộp</span>
+          </button>
+          <button type="button" data-quiz-rate="good" data-id="${escapeHtml(card.id)}"
+            class="px-2.5 py-2.5 rounded-xl bg-[#e8f7f1] border border-[#cce6d8] text-[#2f6349] text-xs font-semibold hover:bg-[#dcf0e5] transition">
+            Nhớ rõ<br><span class="font-normal opacity-80">Lên hộp</span>
+          </button>
+        </div>`;
+
+      if (quizMode === 'vi_to_kr') {
+        container.innerHTML = `
+          ${badges}
+          <div class="text-center py-3 space-y-1">
+            <p class="text-xs font-medium text-[#54708f]">Nghĩa tiếng Việt</p>
+            <p class="text-2xl sm:text-3xl font-bold text-[#17304d]">${escapeHtml(card.meaning)}</p>
+          </div>
+
+          <form id="quizCheckForm" class="space-y-3 max-w-md mx-auto w-full">
+            <div>
+              <label for="quizRomInput" class="block text-xs font-medium text-[#17304d] mb-1">Gõ phiên âm Latinh (vd: u-yu hoặc uyu)</label>
+              <input id="quizRomInput" type="text" value="${escapeHtml(quizLastRomInput)}" autocomplete="off" placeholder="Nhập phiên âm tiếng Hàn..."
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border ${quizChecked ? (quizRomOk ? 'border-[#2e8468] bg-[#e8f7f1]' : 'border-[#c96268] bg-[#fdeff1]') : 'border-[#cfe2f5] bg-[#f2f8fe]'} focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20" />
+            </div>
+            <div class="flex flex-wrap gap-2 justify-center">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[#2b7cc2] text-white text-sm font-semibold hover:bg-[#1f64a1] transition">
+                Kiểm tra
+              </button>
+              <button type="button" id="btnQuizReveal" class="px-4 py-2 rounded-xl border border-[#cfe2f5] bg-white text-[#54708f] text-sm font-medium hover:bg-[#e5f2fd] transition">
+                Xem đáp án &amp; tập viết
+              </button>
+            </div>
+          </form>
+
+          ${quizChecked ? `
+            <div class="max-w-md mx-auto w-full rounded-xl p-3 text-center text-sm ${quizRomOk ? 'bg-[#e8f7f1] text-[#2e8468] border border-[#cce6d8]' : 'bg-[#fdeff1] text-[#b14c45] border border-[#e6c4c2]'}">
+              ${quizRomOk
+                ? `Chuẩn rồi! <strong>${escapeHtml(card.pron || '')}</strong> → <span class="kr font-bold">${escapeHtml(card.word)}</span>`
+                : `Chưa khớp · Đáp án: <strong>${escapeHtml(card.pron || '(chưa có phiên âm)')}</strong> · <span class="kr font-bold">${escapeHtml(card.word)}</span>`
+              }
+            </div>` : ''}
+
+          ${quizShowPad ? `
+            <div class="max-w-md mx-auto w-full space-y-2.5 pt-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-[#17304d]">Bảng viết chữ Hàn (<span class="kr">${escapeHtml(card.word)}</span>)</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btnToggleGuide" class="px-2.5 py-1 rounded-lg border border-[#cfe2f5] bg-white text-[#2b7cc2] hover:bg-[#e5f2fd] transition">
+                    ${quizShowGuide ? 'Ẩn chữ mờ' : 'Hiện chữ mờ'}
+                  </button>
+                  <button type="button" id="btnClearCanvas" class="px-2.5 py-1 rounded-lg border border-[#cfe2f5] bg-white text-[#54708f] hover:bg-[#fdeff1] hover:text-[#c96268] transition">
+                    Xóa nét
+                  </button>
+                </div>
+              </div>
+              <div class="draw-canvas-wrap h-52 w-full">
+                ${quizShowGuide ? `<div class="draw-guide-text kr text-7xl sm:text-8xl">${escapeHtml(card.word)}</div>` : ''}
+                <canvas id="hangulDrawCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+              </div>
+              ${card.example ? `<p class="text-xs text-[#2f4e6d] kr text-center">${escapeHtml(card.example)}</p>` : ''}
+              ${ratingBar}
+            </div>` : ''}
+        `;
+        if (quizShowPad) {
+          requestAnimationFrame(() => initDrawCanvas());
+        }
+      } else {
+        container.innerHTML = `
+          ${badges}
+          <div class="text-center py-3 space-y-1">
+            <p class="text-xs font-medium text-[#54708f]">Nhìn chữ Hàn, gõ lại phiên âm &amp; nghĩa</p>
+            <p class="kr text-4xl sm:text-5xl font-bold text-[#17304d] tracking-wide">${escapeHtml(card.word)}</p>
+          </div>
+
+          <form id="quizCheckForm" class="space-y-3 max-w-md mx-auto w-full">
+            <div>
+              <label for="quizRomInput" class="block text-xs font-medium text-[#17304d] mb-1">Phiên âm Latinh</label>
+              <input id="quizRomInput" type="text" value="${escapeHtml(quizLastRomInput)}" autocomplete="off" placeholder="Ví dụ: u-yu"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border ${quizChecked ? (quizRomOk ? 'border-[#2e8468] bg-[#e8f7f1]' : 'border-[#c96268] bg-[#fdeff1]') : 'border-[#cfe2f5] bg-[#f2f8fe]'} focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20" />
+            </div>
+            <div>
+              <label for="quizMeaningInput" class="block text-xs font-medium text-[#17304d] mb-1">Nghĩa tiếng Việt</label>
+              <input id="quizMeaningInput" type="text" value="${escapeHtml(quizLastMeaningInput)}" autocomplete="off" placeholder="Ví dụ: sữa"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border ${quizChecked ? (quizMeaningOk ? 'border-[#2e8468] bg-[#e8f7f1]' : 'border-[#c96268] bg-[#fdeff1]') : 'border-[#cfe2f5] bg-[#f2f8fe]'} focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20" />
+            </div>
+            <div class="flex flex-wrap gap-2 justify-center">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[#2b7cc2] text-white text-sm font-semibold hover:bg-[#1f64a1] transition">
+                Kiểm tra
+              </button>
+              <button type="button" id="btnQuizReveal" class="px-4 py-2 rounded-xl border border-[#cfe2f5] bg-white text-[#54708f] text-sm font-medium hover:bg-[#e5f2fd] transition">
+                Xem đáp án
+              </button>
+            </div>
+          </form>
+
+          ${quizChecked ? `
+            <div class="max-w-md mx-auto w-full space-y-3">
+              <div class="rounded-xl p-3.5 bg-[#f2f8fe] border border-[#cfe2f5] space-y-1.5 text-sm">
+                <p>Phiên âm: <strong class="${quizRomOk ? 'text-[#2e8468]' : 'text-[#b14c45]'}">${escapeHtml(card.pron || '(chưa có)')}</strong> ${quizRomOk ? '✓' : ''}</p>
+                <p>Nghĩa chuẩn: <strong class="${quizMeaningOk ? 'text-[#2e8468]' : 'text-[#17304d]'}">${escapeHtml(card.meaning)}</strong> ${quizMeaningOk ? '✓' : ''}</p>
+                ${card.example ? `<p class="text-xs text-[#2f4e6d] kr pt-1 border-t border-[#dcebf9]">${escapeHtml(card.example)}</p>` : ''}
+              </div>
+              ${ratingBar}
+            </div>` : ''}
+        `;
+      }
+    }
+
+    function resetQuizAttempt() {
+      quizChecked = false;
+      quizShowPad = false;
+      quizRomOk = false;
+      quizMeaningOk = false;
+      quizLastRomInput = '';
+      quizLastMeaningInput = '';
+    }
+
+    document.getElementById('btnQuizModeViToKr').addEventListener('click', () => {
+      quizMode = 'vi_to_kr';
+      resetQuizAttempt();
+      renderQuizSection();
+    });
+    document.getElementById('btnQuizModeKrToVi').addEventListener('click', () => {
+      quizMode = 'kr_to_vi';
+      resetQuizAttempt();
+      renderQuizSection();
+    });
+    document.getElementById('quizTopicFilter').addEventListener('change', () => {
+      resetQuizAttempt();
+      pickRandomQuizCard(null);
+      renderQuizSection();
+    });
+    document.getElementById('quizPoolFilter').addEventListener('change', () => {
+      resetQuizAttempt();
+      pickRandomQuizCard(null);
+      renderQuizSection();
+    });
+    document.getElementById('btnQuizSkip').addEventListener('click', () => {
+      resetQuizAttempt();
+      pickRandomQuizCard(quizCurrentId);
+      renderQuizSection();
+    });
+
+    document.getElementById('quizCardContainer').addEventListener('submit', e => {
+      if (e.target.id !== 'quizCheckForm') return;
+      e.preventDefault();
+      const card = state.vocab.find(v => v.id === quizCurrentId);
+      if (!card) return;
+      const romEl = document.getElementById('quizRomInput');
+      quizLastRomInput = romEl ? romEl.value.trim() : '';
+      const targetRom = normalizeRom(card.pron);
+      quizRomOk = Boolean(targetRom && normalizeRom(quizLastRomInput) === targetRom);
+
+      if (quizMode === 'vi_to_kr') {
+        quizChecked = true;
+        quizShowPad = true;
+      } else {
+        const mEl = document.getElementById('quizMeaningInput');
+        quizLastMeaningInput = mEl ? mEl.value.trim() : '';
+        quizMeaningOk = isMeaningMatch(quizLastMeaningInput, card.meaning);
+        quizChecked = true;
+      }
+      renderQuizSection();
+    });
+
+    document.getElementById('quizCardContainer').addEventListener('click', e => {
+      const card = state.vocab.find(v => v.id === quizCurrentId);
+      if (e.target.closest('#btnQuizReveal')) {
+        const romEl = document.getElementById('quizRomInput');
+        if (romEl) quizLastRomInput = romEl.value.trim();
+        const mEl = document.getElementById('quizMeaningInput');
+        if (mEl) quizLastMeaningInput = mEl.value.trim();
+        quizChecked = true;
+        quizShowPad = (quizMode === 'vi_to_kr');
+        renderQuizSection();
+        return;
+      }
+      if (e.target.closest('#btnToggleGuide')) {
+        quizShowGuide = !quizShowGuide;
+        renderQuizSection();
+        return;
+      }
+      if (e.target.closest('#btnClearCanvas')) {
+        const c = document.getElementById('hangulDrawCanvas');
+        if (c) {
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+        }
+        return;
+      }
+      const rateBtn = e.target.closest('button[data-quiz-rate]');
+      if (rateBtn && card) {
+        const rate = rateBtn.dataset.quizRate;
+        ensureTodayTracker();
+        state.reviewedToday.count += 1;
+        if (rate === 'again') {
+          card.box = 1;
+          card.nextReview = todayKey();
+          showToast('Đã đưa về Hộp 1 để ôn lại.');
+        } else if (rate === 'keep') {
+          const box = card.box || 1;
+          card.box = box;
+          card.nextReview = addDaysKey(BOX_INTERVALS_DAYS[box] || 1);
+          showToast(`Giữ Hộp ${box}/5 · Ôn lại sau ${BOX_INTERVALS_DAYS[box] || 1} ngày.`);
+        } else if (rate === 'good') {
+          const nextBox = Math.min(5, (card.box || 1) + 1);
+          card.box = nextBox;
+          card.nextReview = addDaysKey(BOX_INTERVALS_DAYS[nextBox] || 30);
+          showToast(`Lên Hộp ${nextBox}/5 · Ôn lại sau ${BOX_INTERVALS_DAYS[nextBox] || 30} ngày.`);
+        }
+        resetQuizAttempt();
+        pickRandomQuizCard(card.id);
+        saveState();
+        renderAll();
+      }
+    });
 
     // Restore last active tab & topic across reloads
     try {
