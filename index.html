@@ -2795,7 +2795,7 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
   "pos": "chọn đúng 1 trong: Danh từ | Động từ | Tính từ | Trạng từ | Cụm từ / Chào hỏi | Tiểu từ / Đuôi câu | Khác",
   "topic": "BẮT BUỘC phân loại nhất quán theo nghĩa cốt lõi của từ, chọn đúng 1 trong: Chào hỏi & Giao tiếp | Gia đình & Xưng hô | Bản thân & Nghề nghiệp | Số đếm & Thời gian | Ăn uống | Mua sắm & Giá cả | Địa điểm & Di chuyển | Nhà cửa & Đồ vật | Học tập & Công việc | Thời tiết & Sức khỏe | Động từ & Hành động | Tính từ & Miêu tả | Khác (ví dụ: bố mẹ/anh chị em/ông bà/xưng hô -> luôn là Gia đình & Xưng hô; đồ ăn/uống -> luôn là Ăn uống)",
   "meaning": "nghĩa tiếng Việt ngắn gọn, dễ hiểu",
-  "example": "1 câu ví dụ ngắn bằng tiếng Hàn kèm dịch tiếng Việt trong ngoặc"
+  "example": "1 câu ví dụ ngắn CHỈ dùng 100% chữ Hàn (한글) kèm dịch tiếng Việt trong ngoặc — TUYỆT ĐỐI KHÔNG trộn tiếng Nhật (hiragana/katakana/kanji) hay tiếng Trung"
 }`;
 
       const data = await callGeminiWithFallback(key, {
@@ -2811,7 +2811,24 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
       if (!rawText) throw new Error('AI không trả về dữ liệu hợp lệ.');
 
       const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-      return JSON.parse(cleaned);
+      const parsed = JSON.parse(cleaned);
+
+      // Guard against occasional Japanese/Chinese characters slipping into Korean output
+      const cjkOrKana = /[\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff]/;
+      if (cjkOrKana.test(String(parsed.example || '')) || cjkOrKana.test(String(parsed.word || ''))) {
+        const retryData = await callGeminiWithFallback(key, {
+          contents: [{ parts: [{ text: prompt + '\n\nLƯU Ý QUAN TRỌNG: Kết quả trước bị lẫn chữ tiếng Nhật/Trung. Hãy viết lại 100% tiếng Hàn chuẩn (chỉ dùng Hangul 한글 và tiếng Việt).' }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        });
+        const retryText = retryData.candidates && retryData.candidates[0] && retryData.candidates[0].content &&
+          retryData.candidates[0].content.parts && retryData.candidates[0].content.parts[0] &&
+          retryData.candidates[0].content.parts[0].text;
+        if (retryText) {
+          return JSON.parse(retryText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+        }
+      }
+
+      return parsed;
     }
 
     function applyAiResultToModal(info, fallbackInput) {
@@ -3392,7 +3409,7 @@ Trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown):
 {
   "title": "Tên ngắn gọn của cấu trúc ngữ pháp hoặc mẹo học",
   "tag": "chọn đúng 1 trong: Ngữ pháp | Từ vựng | Phát âm | Mẹo học | Khác",
-  "body": "Giải thích công thức, cách dùng ngắn gọn và 2-3 ví dụ tiếng Hàn kèm nghĩa tiếng Việt (dùng xuống dòng \n để dễ đọc)"
+  "body": "Giải thích công thức, cách dùng ngắn gọn và 2-3 ví dụ CHỈ dùng 100% tiếng Hàn (한글) kèm nghĩa tiếng Việt (TUYỆT ĐỐI KHÔNG trộn tiếng Nhật hay tiếng Trung) (dùng xuống dòng \n để dễ đọc)"
 }`;
 
       const parts = [{ text: instruction }];
