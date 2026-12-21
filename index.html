@@ -710,14 +710,41 @@
             <option value="learning">Hộp 1–2 (Chưa thuộc)</option>
             <option value="mastered">Hộp 4–5 (Đã thuộc)</option>
           </select>
-          <span id="writeCountLabel" class="text-xs font-medium text-[#54708f] px-1">0 từ</span>
+          <select id="writeBatchSize" aria-label="Số từ mỗi lượt"
+            class="px-3 py-1.5 text-base sm:text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] focus:outline-none focus:border-[#2b7cc2]">
+            <option value="5">5 từ / lượt</option>
+            <option value="10" selected>10 từ / lượt</option>
+            <option value="15">15 từ / lượt</option>
+            <option value="all">Tất cả</option>
+          </select>
+          <span id="writeCountLabel" class="text-xs font-medium text-[#1f64a1] bg-[#eef6fd] border border-[#cfe2f5] px-2.5 py-1 rounded-full">0/0 từ</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btnWriteNextBatch" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#2b7cc2] bg-[#2b7cc2] text-white hover:bg-[#1f64a1] transition">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+            <span>Đổi danh sách</span>
+          </button>
+          <button id="btnWriteResetCycle" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#cfe2f5] bg-white text-[#54708f] hover:border-[#2b7cc2] hover:text-[#1f64a1] transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset vòng</span>
+          </button>
           <button id="btnWriteGlobalGuide" type="button"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#cfe2f5] bg-[#eef6fd] text-[#1f64a1] hover:bg-[#e1effc] transition">
             <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
             <span>Ẩn chữ mờ</span>
           </button>
+          <select id="writeVoiceSelect" aria-label="Chọn giọng đọc tiếng Hàn"
+            class="px-2.5 py-1.5 text-base sm:text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] max-w-[165px] focus:outline-none focus:border-[#2b7cc2]">
+            <option value="">Giọng tự nhiên nhất</option>
+          </select>
+          <select id="writeRateSelect" aria-label="Tốc độ đọc"
+            class="px-2.5 py-1.5 text-base sm:text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] focus:outline-none focus:border-[#2b7cc2]">
+            <option value="0.7">Chậm (0.7x)</option>
+            <option value="0.85" selected>Vừa (0.85x)</option>
+            <option value="1">Thường (1.0x)</option>
+          </select>
           <button id="btnWriteAutoplay" type="button"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#2b7cc2] bg-[#2b7cc2] text-white hover:bg-[#1f64a1] transition">
             <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
@@ -1603,6 +1630,51 @@
       };
     }
 
+    const NUM_DATE_SEED_KEY = 'korean_study_seed_num_date_v1';
+    const NUM_DATE_VOCAB_SEED = [
+      { id: "v-nd-1", word: "일", pos: "Số từ", pron: "il", topic: 'Số đếm & Thời gian', meaning: "Số 1 / Ngày (Hán Hàn)", example: "일월 일일이에요. (Là ngày 1 tháng 1.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-2", word: "이", pos: "Số từ", pron: "i", topic: 'Số đếm & Thời gian', meaning: "Số 2 (Hán Hàn)", example: "이 번 버스 타요. (Tôi đi xe buýt số 2.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-3", word: "삼", pos: "Số từ", pron: "sam", topic: 'Số đếm & Thời gian', meaning: "Số 3 (Hán Hàn)", example: "삼 월이에요. (Là tháng 3.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-4", word: "사", pos: "Số từ", pron: "sa", topic: 'Số đếm & Thời gian', meaning: "Số 4 (Hán Hàn)", example: "사 층에 있어요. (Ở tầng 4.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-5", word: "오", pos: "Số từ", pron: "o", topic: 'Số đếm & Thời gian', meaning: "Số 5 (Hán Hàn)", example: "오 분 후에 만나요. (5 phút nữa gặp nhé.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-6", word: "육", pos: "Số từ", pron: "yuk", topic: 'Số đếm & Thời gian', meaning: "Số 6 (Hán Hàn)", example: "육 천 원이에요. (Là 6.000 won.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-7", word: "칠", pos: "Số từ", pron: "chil", topic: 'Số đếm & Thời gian', meaning: "Số 7 (Hán Hàn)", example: "칠 월은 더워요. (Tháng 7 nóng.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-8", word: "팔", pos: "Số từ", pron: "pal", topic: 'Số đếm & Thời gian', meaning: "Số 8 (Hán Hàn)", example: "팔 일에 만나요. (Hẹn gặp vào ngày 8.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-9", word: "구", pos: "Số từ", pron: "gu", topic: 'Số đếm & Thời gian', meaning: "Số 9 (Hán Hàn)", example: "구 시가 아니라 구 분이에요. (Không phải 9 giờ mà là 9 phút.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-10", word: "십", pos: "Số từ", pron: "sip", topic: 'Số đếm & Thời gian', meaning: "Số 10 (Hán Hàn)", example: "십 분만 기다려 주세요. (Chờ tôi 10 phút nhé.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-11", word: "백", pos: "Số từ", pron: "baek", topic: 'Số đếm & Thời gian', meaning: "Số 100 (Hán Hàn)", example: "백 원짜리 동전이에요. (Là đồng xu 100 won.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-12", word: "천", pos: "Số từ", pron: "cheon", topic: 'Số đếm & Thời gian', meaning: "Số 1.000 (Hán Hàn)", example: "커피 한 잔에 삼천 원이에요. (Một ly cà phê 3.000 won.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-13", word: "만", pos: "Số từ", pron: "man", topic: 'Số đếm & Thời gian', meaning: "Số 10.000 (Hán Hàn)", example: "이 가방은 만 원이에요. (Cái túi này 10.000 won.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-14", word: "하나", pos: "Số từ", pron: "ha-na", topic: 'Số đếm & Thời gian', meaning: "Số 1 (Thuần Hàn, ghép đơn vị → 한)", example: "사과 하나 주세요. (Cho tôi một quả táo.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-15", word: "둘", pos: "Số từ", pron: "dul", topic: 'Số đếm & Thời gian', meaning: "Số 2 (Thuần Hàn, ghép đơn vị → 두)", example: "커피 두 잔 주세요. (Cho tôi hai ly cà phê.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-16", word: "셋", pos: "Số từ", pron: "set", topic: 'Số đếm & Thời gian', meaning: "Số 3 (Thuần Hàn, ghép đơn vị → 세)", example: "세 시에 시작해요. (Bắt đầu lúc 3 giờ.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-17", word: "넷", pos: "Số từ", pron: "net", topic: 'Số đếm & Thời gian', meaning: "Số 4 (Thuần Hàn, ghép đơn vị → 네)", example: "네 명 왔어요. (Có 4 người đã đến.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-18", word: "다섯", pos: "Số từ", pron: "da-seot", topic: 'Số đếm & Thời gian', meaning: "Số 5 (Thuần Hàn)", example: "다섯 시에 퇴근해요. (Tôi tan làm lúc 5 giờ.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-19", word: "여섯", pos: "Số từ", pron: "yeo-seot", topic: 'Số đếm & Thời gian', meaning: "Số 6 (Thuần Hàn)", example: "여섯 시 반에 먹어요. (Tôi ăn lúc 6 giờ rưỡi.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-20", word: "일곱", pos: "Số từ", pron: "il-gop", topic: 'Số đếm & Thời gian', meaning: "Số 7 (Thuần Hàn)", example: "일곱 시에 일어나요. (Tôi thức dậy lúc 7 giờ.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-21", word: "여덟", pos: "Số từ", pron: "yeo-deol", topic: 'Số đếm & Thời gian', meaning: "Số 8 (Thuần Hàn)", example: "여덟 시간 자요. (Tôi ngủ 8 tiếng.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-22", word: "아홉", pos: "Số từ", pron: "a-hop", topic: 'Số đếm & Thời gian', meaning: "Số 9 (Thuần Hàn)", example: "아홉 시에 수업 있어요. (Tôi có tiết học lúc 9 giờ.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-23", word: "열", pos: "Số từ", pron: "yeol", topic: 'Số đếm & Thời gian', meaning: "Số 10 (Thuần Hàn)", example: "열 시에 자요. (Tôi đi ngủ lúc 10 giờ.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-24", word: "스물", pos: "Số từ", pron: "seu-mul", topic: 'Số đếm & Thời gian', meaning: "Số 20 (Thuần Hàn, ghép đơn vị → 스무)", example: "저는 스무 살이에요. (Tôi 20 tuổi.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-25", word: "월요일", pos: "Danh từ", pron: "wo-ryo-il", topic: 'Số đếm & Thời gian', meaning: "Thứ Hai", example: "월요일에 한국어 공부해요. (Thứ Hai tôi học tiếng Hàn.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-26", word: "화요일", pos: "Danh từ", pron: "hwa-yo-il", topic: 'Số đếm & Thời gian', meaning: "Thứ Ba", example: "화요일에 친구를 만나요. (Thứ Ba tôi gặp bạn.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-27", word: "수요일", pos: "Danh từ", pron: "su-yo-il", topic: 'Số đếm & Thời gian', meaning: "Thứ Tư", example: "수요일은 바빠요. (Thứ Tư tôi bận.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-28", word: "목요일", pos: "Danh từ", pron: "mo-gyo-il", topic: 'Số đếm & Thời gian', meaning: "Thứ Năm", example: "목요일에 시험 있어요. (Thứ Năm có bài kiểm tra.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-29", word: "금요일", pos: "Danh từ", pron: "geu-myo-il", topic: 'Số đếm & Thời gian', meaning: "Thứ Sáu", example: "금요일 저녁이 좋아요. (Tôi thích tối thứ Sáu.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-30", word: "토요일", pos: "Danh từ", pron: "to-yo-il", topic: 'Số đếm & Thời gian', meaning: "Thứ Bảy", example: "토요일에 영화를 봐요. (Thứ Bảy tôi xem phim.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-31", word: "일요일", pos: "Danh từ", pron: "i-ryo-il", topic: 'Số đếm & Thời gian', meaning: "Chủ Nhật", example: "일요일에 집에서 쉬어요. (Chủ Nhật tôi nghỉ ở nhà.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-32", word: "년", pos: "Danh từ", pron: "nyeon", topic: 'Số đếm & Thời gian', meaning: "Năm (dùng với số Hán Hàn)", example: "올해는 이천이십육 년이에요. (Năm nay là năm 2026.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-33", word: "월", pos: "Danh từ", pron: "wol", topic: 'Số đếm & Thời gian', meaning: "Tháng (dùng với số Hán Hàn)", example: "지금은 십이 월이에요. (Bây giờ là tháng 12.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-34", word: "유월", pos: "Danh từ", pron: "yu-wol", topic: 'Số đếm & Thời gian', meaning: "Tháng 6 (bất quy tắc, bỏ ㄱ)", example: "제 생일은 유월이에요. (Sinh nhật tôi vào tháng 6.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-35", word: "시월", pos: "Danh từ", pron: "si-wol", topic: 'Số đếm & Thời gian', meaning: "Tháng 10 (bất quy tắc, bỏ ㅂ)", example: "시월에 날씨가 시원해요. (Tháng 10 thời tiết mát mẻ.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-36", word: "시", pos: "Danh từ", pron: "si", topic: 'Số đếm & Thời gian', meaning: "Giờ (dùng với số Thuần Hàn)", example: "지금 몇 시예요? (Bây giờ là mấy giờ?)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-37", word: "분", pos: "Danh từ", pron: "bun", topic: 'Số đếm & Thời gian', meaning: "Phút (dùng với số Hán Hàn)", example: "두 시 삼십 분이에요. (Là 2 giờ 30 phút.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-38", word: "오늘", pos: "Danh từ", pron: "o-neul", topic: 'Số đếm & Thời gian', meaning: "Hôm nay", example: "오늘 날씨가 좋아요. (Thời tiết hôm nay đẹp.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-39", word: "내일", pos: "Danh từ", pron: "nae-il", topic: 'Số đếm & Thời gian', meaning: "Ngày mai", example: "내일 다시 만나요. (Ngày mai gặp lại nhé.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-40", word: "어제", pos: "Danh từ", pron: "eo-je", topic: 'Số đếm & Thời gian', meaning: "Hôm qua", example: "어제 친구하고 밥을 먹었어요. (Hôm qua tôi ăn cơm với bạn.)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() },
+      { id: "v-nd-41", word: "주말", pos: "Danh từ", pron: "ju-mal", topic: 'Số đếm & Thời gian', meaning: "Cuối tuần", example: "주말 잘 보내세요! (Cuối tuần vui vẻ nhé!)", source: 'Bộ số & ngày tháng', box: 1, nextReview: todayKey() }
+    ];
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1615,6 +1687,20 @@
               loaded.links.unshift(clone(gl));
             }
           });
+          // Bổ sung 1 lần bộ từ Số đếm & Ngày tháng (không ghi đè hay trùng từ đã có)
+          try {
+            if (!localStorage.getItem(NUM_DATE_SEED_KEY)) {
+              const existingWords = new Set(loaded.vocab.map(v => (v.word || '').trim()));
+              NUM_DATE_VOCAB_SEED.forEach(item => {
+                if (!existingWords.has(item.word)) {
+                  loaded.vocab.push(clone(item));
+                  existingWords.add(item.word);
+                }
+              });
+              localStorage.setItem(NUM_DATE_SEED_KEY, '1');
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded)); } catch (_) {}
+            }
+          } catch (_) {}
           return loaded;
         }
       } catch (e) {
@@ -4355,11 +4441,24 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
     // =========================================================
     // WRITE PRACTICE TAB (LUYỆN VIẾT TỪNG Ô ÂM TIẾT)
     // =========================================================
+    const WRITE_DONE_KEY = 'korean_study_write_done_v1';
+    const WRITE_BATCH_KEY = 'korean_study_write_batch_size_v1';
+
     let writeGlobalGuide = true;
     let writeAutoplay = true;
     let writeCardGuides = {};     // wordId -> boolean (override global)
     let writeBoxStrokes = {};     // boxKey -> Array<Array<{x,y}>>
     let writeCardUndoStack = {};  // wordId -> Array<boxKey>
+    let writeCurrentBatchIds = []; // currently displayed word IDs
+    let writeDoneIds = [];        // persisted IDs already practiced in current cycle
+    try {
+      const savedDone = JSON.parse(localStorage.getItem(WRITE_DONE_KEY) || '[]');
+      if (Array.isArray(savedDone)) writeDoneIds = savedDone;
+    } catch (_) {}
+
+    function saveWriteDoneIds() {
+      try { localStorage.setItem(WRITE_DONE_KEY, JSON.stringify(writeDoneIds)); } catch (_) {}
+    }
 
     const RR_CHO = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
     const RR_JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
@@ -4375,18 +4474,109 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       return RR_CHO[l] + RR_JUNG[v] + RR_JONG[t];
     }
 
+    const WRITE_VOICE_KEY = 'korean_study_write_voice_v1';
+    const WRITE_RATE_KEY = 'korean_study_write_rate_v1';
+
+    function getKoreanVoicesSorted() {
+      if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return [];
+      const all = window.speechSynthesis.getVoices() || [];
+      const ko = all.filter(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith('ko'));
+      const score = (v) => {
+        const n = (v.name || '').toLowerCase();
+        let s = 0;
+        if (n.includes('natural') || n.includes('neural') || n.includes('online')) s += 50;
+        if (n.includes('premium') || n.includes('enhanced') || n.includes('siri')) s += 45;
+        if (n.includes('sunhi') || n.includes('injoon')) s += 40;
+        if (n.includes('yuna') || n.includes('sora')) s += 35;
+        if (n.includes('google')) s += 30;
+        if (n.includes('female') || n.includes('nữ')) s += 5;
+        if (v.lang && v.lang.toLowerCase().replace('_', '-') === 'ko-kr') s += 10;
+        if (n.includes('compact') || n.includes('espeak')) s -= 20;
+        return s;
+      };
+      return ko.slice().sort((a, b) => score(b) - score(a));
+    }
+
+    function populateWriteVoiceSelect() {
+      const sel = document.getElementById('writeVoiceSelect');
+      const rateSel = document.getElementById('writeRateSelect');
+      if (rateSel && !rateSel.dataset.loaded) {
+        try {
+          const savedRate = localStorage.getItem(WRITE_RATE_KEY);
+          if (savedRate && ['0.7', '0.85', '1'].includes(savedRate)) rateSel.value = savedRate;
+        } catch (_) {}
+        rateSel.dataset.loaded = '1';
+      }
+      if (!sel) return;
+      const voices = getKoreanVoicesSorted();
+      let savedVoice = '';
+      try { savedVoice = localStorage.getItem(WRITE_VOICE_KEY) || ''; } catch (_) {}
+      const currentVal = sel.dataset.loaded ? sel.value : savedVoice;
+      sel.dataset.loaded = '1';
+
+      const opts = ['<option value="">Tự chọn giọng hay nhất</option>'];
+      voices.forEach(v => {
+        const label = (v.name || 'Korean').replace(/^Microsoft\s+/i, '').replace(/\s*Online\s*\(Natural\)/i, ' (Tự nhiên)');
+        opts.push(`<option value="${escapeHtml(v.voiceURI || v.name)}">${escapeHtml(label)}</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      if (currentVal && voices.some(v => (v.voiceURI || v.name) === currentVal)) {
+        sel.value = currentVal;
+      } else {
+        sel.value = '';
+      }
+    }
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', populateWriteVoiceSelect);
+    }
+
     function speakKorean(text) {
       if (!text || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'ko-KR';
-        utter.rate = 0.85;
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
-        if (koVoice) utter.voice = koVoice;
+        const rateSel = document.getElementById('writeRateSelect');
+        let rate = 0.85;
+        if (rateSel && rateSel.value) {
+          rate = parseFloat(rateSel.value) || 0.85;
+        } else {
+          try { rate = parseFloat(localStorage.getItem(WRITE_RATE_KEY)) || 0.85; } catch (_) {}
+        }
+        utter.rate = rate;
+        utter.pitch = 1.0;
+
+        const voices = getKoreanVoicesSorted();
+        let preferredKey = '';
+        const voiceSel = document.getElementById('writeVoiceSelect');
+        if (voiceSel && voiceSel.value) {
+          preferredKey = voiceSel.value;
+        } else {
+          try { preferredKey = localStorage.getItem(WRITE_VOICE_KEY) || ''; } catch (_) {}
+        }
+        let chosen = null;
+        if (preferredKey) {
+          chosen = voices.find(v => (v.voiceURI || v.name) === preferredKey) || null;
+        }
+        if (!chosen && voices.length > 0) {
+          chosen = voices[0];
+        }
+        if (chosen) {
+          utter.voice = chosen;
+          utter.lang = chosen.lang || 'ko-KR';
+        }
         window.speechSynthesis.speak(utter);
       } catch (e) {}
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
     }
 
     function populateWriteTopicFilter() {
@@ -4398,6 +4588,16 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       usedTopics.forEach(t => { if (!ordered.includes(t)) ordered.push(t); });
       sel.innerHTML = ordered.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
       sel.value = ordered.includes(prev) ? prev : 'Tất cả';
+
+      const batchSel = document.getElementById('writeBatchSize');
+      if (batchSel && !batchSel.dataset.loaded) {
+        try {
+          const savedBatch = localStorage.getItem(WRITE_BATCH_KEY);
+          if (savedBatch && ['5', '10', '15', 'all'].includes(savedBatch)) batchSel.value = savedBatch;
+        } catch (_) {}
+        batchSel.dataset.loaded = '1';
+      }
+      populateWriteVoiceSelect();
     }
 
     function getWriteFilteredVocab() {
@@ -4415,6 +4615,51 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
         if (poolType === 'mastered') return box >= 4;
         return true;
       });
+    }
+
+    function pickNextWriteBatch(forceNew = false) {
+      const pool = getWriteFilteredVocab();
+      const batchSel = document.getElementById('writeBatchSize');
+      const batchVal = batchSel ? batchSel.value : '10';
+      if (pool.length === 0) {
+        writeCurrentBatchIds = [];
+        return [];
+      }
+      if (batchVal === 'all') {
+        const poolMap = new Map(pool.map(v => [v.id, v]));
+        if (!forceNew && writeCurrentBatchIds.length === pool.length && writeCurrentBatchIds.every(id => poolMap.has(id))) {
+          return writeCurrentBatchIds.map(id => poolMap.get(id)).filter(Boolean);
+        }
+        const picked = forceNew ? shuffleArray(pool) : pool;
+        writeCurrentBatchIds = picked.map(v => v.id);
+        return picked;
+      }
+
+      const size = Math.max(1, parseInt(batchVal, 10) || 10);
+      const poolMap = new Map(pool.map(v => [v.id, v]));
+
+      if (!forceNew && writeCurrentBatchIds.length > 0) {
+        const existing = writeCurrentBatchIds.map(id => poolMap.get(id)).filter(Boolean);
+        if (existing.length > 0 && existing.length <= size) {
+          return existing;
+        }
+      }
+
+      const doneSet = new Set(writeDoneIds);
+      let unseen = pool.filter(v => !doneSet.has(v.id));
+      if (unseen.length === 0) {
+        // Finished entire cycle for this filter -> reset only IDs in this pool
+        const poolIds = new Set(pool.map(v => v.id));
+        writeDoneIds = writeDoneIds.filter(id => !poolIds.has(id));
+        saveWriteDoneIds();
+        unseen = pool.slice();
+        if (forceNew && typeof showToast === 'function') {
+          showToast('Đã hết 1 vòng — bắt đầu vòng mới ngẫu nhiên!');
+        }
+      }
+      const picked = shuffleArray(unseen).slice(0, size);
+      writeCurrentBatchIds = picked.map(v => v.id);
+      return picked;
     }
 
     function redrawWriteCanvas(canvas, boxKey) {
@@ -4531,15 +4776,23 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       }
     }
 
-    function renderWriteSection() {
+    function renderWriteSection(forceNewBatch = false) {
       populateWriteTopicFilter();
       updateWriteToolbarButtons();
       const listEl = document.getElementById('writeCardsList');
       const countEl = document.getElementById('writeCountLabel');
       if (!listEl) return;
 
-      const words = getWriteFilteredVocab();
-      if (countEl) countEl.textContent = `${words.length} từ`;
+      const pool = getWriteFilteredVocab();
+      const words = pickNextWriteBatch(forceNewBatch);
+      const doneSet = new Set(writeDoneIds);
+      const doneInPool = pool.filter(v => doneSet.has(v.id)).length;
+      if (countEl) {
+        const batchSel = document.getElementById('writeBatchSize');
+        countEl.textContent = (batchSel && batchSel.value === 'all')
+          ? `${pool.length} từ`
+          : `Đã qua ${doneInPool}/${pool.length} từ`;
+      }
 
       if (words.length === 0) {
         listEl.innerHTML = `
@@ -4613,7 +4866,12 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
                 aria-label="Chuyển xuống từ tiếp theo"
                 class="mt-1 w-9 h-9 rounded-full bg-[#c96268] hover:bg-[#b54f55] text-white shadow-sm flex items-center justify-center transition active:scale-95">
                 <i data-lucide="chevron-down" class="w-5 h-5"></i>
-              </button>` : ''}
+              </button>` : `
+              <button type="button" data-write-action="next-batch"
+                class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2b7cc2] hover:bg-[#1f64a1] text-white text-xs font-semibold shadow-sm transition active:scale-95">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                Đổi danh sách từ tiếp theo
+              </button>`}
           </article>`;
       }).join('');
 
@@ -4629,8 +4887,46 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       });
     }
 
-    document.getElementById('writeTopicFilter')?.addEventListener('change', renderWriteSection);
-    document.getElementById('writePoolFilter')?.addEventListener('change', renderWriteSection);
+    function advanceWriteBatch() {
+      // Mark currently shown batch as done so they won't repeat in this cycle
+      const doneSet = new Set(writeDoneIds);
+      writeCurrentBatchIds.forEach(id => doneSet.add(id));
+      writeDoneIds = Array.from(doneSet);
+      saveWriteDoneIds();
+      writeBoxStrokes = {};
+      writeCardUndoStack = {};
+      renderWriteSection(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetWriteCycle() {
+      const poolIds = new Set(getWriteFilteredVocab().map(v => v.id));
+      writeDoneIds = writeDoneIds.filter(id => !poolIds.has(id));
+      saveWriteDoneIds();
+      writeBoxStrokes = {};
+      writeCardUndoStack = {};
+      writeCurrentBatchIds = [];
+      renderWriteSection(true);
+      if (typeof showToast === 'function') showToast('Đã reset vòng — bắt đầu chọn ngẫu nhiên lại từ đầu!');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('writeTopicFilter')?.addEventListener('change', () => renderWriteSection(true));
+    document.getElementById('writePoolFilter')?.addEventListener('change', () => renderWriteSection(true));
+    document.getElementById('writeBatchSize')?.addEventListener('change', (e) => {
+      try { localStorage.setItem(WRITE_BATCH_KEY, e.target.value); } catch (_) {}
+      renderWriteSection(true);
+    });
+    document.getElementById('btnWriteNextBatch')?.addEventListener('click', advanceWriteBatch);
+    document.getElementById('btnWriteResetCycle')?.addEventListener('click', resetWriteCycle);
+    document.getElementById('writeVoiceSelect')?.addEventListener('change', (e) => {
+      try { localStorage.setItem(WRITE_VOICE_KEY, e.target.value); } catch (_) {}
+      speakKorean('안녕하세요');
+    });
+    document.getElementById('writeRateSelect')?.addEventListener('change', (e) => {
+      try { localStorage.setItem(WRITE_RATE_KEY, e.target.value); } catch (_) {}
+      speakKorean('안녕하세요');
+    });
 
     document.getElementById('btnWriteGlobalGuide')?.addEventListener('click', () => {
       writeGlobalGuide = !writeGlobalGuide;
@@ -4707,6 +5003,8 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
         if (writeAutoplay && nextWord) {
           setTimeout(() => speakKorean(nextWord), 280);
         }
+      } else if (action === 'next-batch') {
+        advanceWriteBatch();
       }
     });
 
