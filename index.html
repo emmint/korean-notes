@@ -565,9 +565,9 @@
           1. Nguyên âm (21 chữ)
         </h2>
         <div class="flex items-center gap-2 text-[11px] font-medium">
-          <span class="px-2.5 py-0.5 rounded-full bg-[#eef6fd] text-[#1f64a1]">Dọc: đứng bên phải</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-[#fff6e6] text-[#b3741d]">Ngang: nằm bên dưới</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-[#e8f7f1] text-[#2e8468]">Kép: bao dưới &amp; phải</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#eef6fd] text-[#1f64a1]">Dọc: bên phải</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#fff6e6] text-[#b3741d]">Ngang: bên dưới</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#e8f7f1] text-[#2e8468]">Kép: bao dưới phải</span>
         </div>
       </div>
 
@@ -992,7 +992,7 @@
           </button>
           <select id="writeVoiceSelect" aria-label="Chọn giọng đọc tiếng Hàn"
             class="px-2.5 py-1.5 text-base sm:text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] max-w-[165px] focus:outline-none focus:border-[#2b7cc2]">
-            <option value="">Giọng tự nhiên nhất</option>
+            <option value="">Giọng tốt nhất</option>
           </select>
           <select id="writeRateSelect" aria-label="Tốc độ đọc"
             class="px-2.5 py-1.5 text-base sm:text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] focus:outline-none focus:border-[#2b7cc2]">
@@ -4759,7 +4759,7 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       const currentVal = sel.dataset.loaded ? sel.value : savedVoice;
       sel.dataset.loaded = '1';
 
-      const opts = ['<option value="">Tự chọn giọng hay nhất</option>'];
+      const opts = ['<option value="">Giọng tốt nhất</option>'];
       voices.forEach(v => {
         const label = (v.name || 'Korean').replace(/^Microsoft\s+/i, '').replace(/\s*Online\s*\(Natural\)/i, ' (Tự nhiên)');
         opts.push(`<option value="${escapeHtml(v.voiceURI || v.name)}">${escapeHtml(label)}</option>`);
