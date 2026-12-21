@@ -197,6 +197,87 @@
         font-size: 16px !important;
       }
     }
+    .write-syllable-box {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      background-color: #ffffff;
+      border: 1.5px solid #c3dcf5;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 4px rgba(43, 124, 194, 0.05);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+    }
+    @media (min-width: 640px) {
+      .write-syllable-box {
+        width: 132px;
+        height: 132px;
+      }
+    }
+    .write-syllable-box::before,
+    .write-syllable-box::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .write-syllable-box::before {
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      border-left: 1px dashed rgba(43, 124, 194, 0.22);
+    }
+    .write-syllable-box::after {
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed rgba(43, 124, 194, 0.22);
+    }
+    .write-syllable-guide {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      -webkit-user-select: none;
+      user-select: none;
+      color: rgba(23, 48, 77, 0.14);
+      font-size: 72px;
+      line-height: 1;
+      font-weight: 500;
+    }
+    @media (min-width: 640px) {
+      .write-syllable-guide {
+        font-size: 86px;
+      }
+    }
+    .write-syllable-guide.hidden {
+      display: none !important;
+    }
+    .write-syllable-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      cursor: crosshair;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .write-card-active {
+      border-color: #79b8ee !important;
+      box-shadow: 0 8px 26px rgba(43, 124, 194, 0.14) !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -208,16 +289,16 @@
   <!-- Header -->
   <header class="sky-header sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl logo-badge text-white flex items-center justify-center font-bold text-lg kr shrink-0">
+      <button id="btnGoHome" type="button" class="flex items-center gap-3 min-w-0 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl logo-badge text-white flex items-center justify-center font-bold text-lg kr shrink-0 group-hover:scale-105 transition">
           한
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#17304d] truncate flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#17304d] truncate flex items-center gap-2 group-hover:text-[#2b7cc2] transition">
             <span class="kr">한국어 노트</span> · Sổ tay tự học tiếng Hàn
           </h1>
         </div>
-      </div>
+      </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button id="btnSync" type="button" title="Đồng bộ tự động giữa máy tính & điện thoại qua GitHub Gist"
@@ -237,41 +318,51 @@
           <span class="hidden sm:inline">Nhập JSON</span>
           <input id="inputImport" type="file" accept="application/json,.json" class="hidden" />
         </label>
-        <button id="btnReset" type="button" title="Khôi phục dữ liệu mẫu"
-          class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#cfe2f5] text-[#54708f] hover:text-[#c85a53] hover:border-[#e6c4c2] hover:bg-[#fdf0ef] transition">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-        </button>
+
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5">
-      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Điều hướng chính">
-        <button data-tab="roadmap" type="button" class="tab-btn active inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm whitespace-nowrap">
+    <!-- Sub-Navigation Tabs (grouped by section) -->
+    <div id="subTabNavWrap" class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 hidden">
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Điều hướng mục con">
+        <button id="btnNavHome" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-[#1f64a1] bg-[#eef6fd] hover:bg-[#dceeff] border border-[#c5dff6] whitespace-nowrap transition shrink-0">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          Trang chủ
+        </button>
+        <span class="w-px h-5 bg-[#cfe2f5] mx-1 shrink-0" aria-hidden="true"></span>
+
+        <button data-tab="roadmap" data-group="roadmap" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
           <i data-lucide="map" class="w-4 h-4"></i>
           Lộ trình tự học
         </button>
-        <button data-tab="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
-          <i data-lucide="repeat" class="w-4 h-4"></i>
-          Từ vựng (Nhai lại)
-          <span id="dueBadge" class="hidden text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-[#c85a53] text-white">0</span>
-        </button>
-        <button data-tab="links" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
-          <i data-lucide="bookmark" class="w-4 h-4"></i>
-          Kho link
-        </button>
-        <button data-tab="quiz" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
-          <i data-lucide="pen-tool" class="w-4 h-4"></i>
-          Trả từ vựng
-        </button>
-        <button data-tab="timer" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+        <button data-tab="timer" data-group="roadmap" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
           <i data-lucide="flame" class="w-4 h-4"></i>
           Chuỗi &amp; Giờ học
           <span id="streakBadge" class="hidden text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-[#fdf6e9] text-[#b3741d]">0</span>
         </button>
-        <button data-tab="notes" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+
+        <button data-tab="vocab" data-group="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+          <i data-lucide="repeat" class="w-4 h-4"></i>
+          Từ vựng (Nhai lại)
+          <span id="dueBadge" class="hidden text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-[#c85a53] text-white">0</span>
+        </button>
+        <button data-tab="quiz" data-group="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i>
+          Trả từ vựng
+        </button>
+        <button data-tab="write" data-group="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+          <i data-lucide="feather" class="w-4 h-4"></i>
+          Luyện viết
+        </button>
+
+        <button data-tab="notes" data-group="grammar" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
           <i data-lucide="sticky-note" class="w-4 h-4"></i>
           Ngữ pháp &amp; Ghi chú
+        </button>
+        <button data-tab="links" data-group="grammar" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>
+          Kho link
         </button>
       </nav>
     </div>
@@ -279,8 +370,77 @@
 
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- TAB: HOME HUB (3 BIG CARDS) -->
+    <section id="tab-home" class="space-y-5 pt-1">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Card 1: Lộ trình -->
+        <button type="button" data-open-group="roadmap"
+          class="card p-6 text-left flex flex-col justify-between gap-5 group cursor-pointer hover:-translate-y-0.5 hover:border-[#79b8ee] transition">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#68b5f5] to-[#2b7cc2] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+              <i data-lucide="map" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xl font-bold text-[#17304d] group-hover:text-[#2b7cc2] transition">Lộ trình</h2>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-[#8aa9c8] group-hover:text-[#2b7cc2] group-hover:translate-x-0.5 transition"></i>
+              </div>
+              <p id="homeStatRoadmap" class="text-sm font-medium text-[#54708f]">0/0 bước · Chuỗi 0 ngày</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[#e5f0fb]">
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#eef6fd] text-[#1f64a1]">Lộ trình tự học</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#fff6e6] text-[#b3741d]">Chuỗi &amp; Giờ học</span>
+          </div>
+        </button>
+
+        <!-- Card 2: Từ vựng -->
+        <button type="button" data-open-group="vocab"
+          class="card p-6 text-left flex flex-col justify-between gap-5 group cursor-pointer hover:-translate-y-0.5 hover:border-[#79b8ee] transition">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#52c7a0] to-[#2e8468] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+              <i data-lucide="book-open" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xl font-bold text-[#17304d] group-hover:text-[#2b7cc2] transition">Từ vựng</h2>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-[#8aa9c8] group-hover:text-[#2b7cc2] group-hover:translate-x-0.5 transition"></i>
+              </div>
+              <p id="homeStatVocab" class="text-sm font-medium text-[#54708f]">0 từ · 0 từ cần ôn</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[#e5f0fb]">
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#e8f7f1] text-[#2e8468]">Từ vựng</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#eef6fd] text-[#1f64a1]">Trả từ vựng</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#fdeff1] text-[#c96268]">Luyện viết</span>
+          </div>
+        </button>
+
+        <!-- Card 3: Ngữ pháp -->
+        <button type="button" data-open-group="grammar"
+          class="card p-6 text-left flex flex-col justify-between gap-5 group cursor-pointer hover:-translate-y-0.5 hover:border-[#79b8ee] transition">
+          <div class="space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#f3b969] to-[#c07b1c] text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+              <i data-lucide="sticky-note" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xl font-bold text-[#17304d] group-hover:text-[#2b7cc2] transition">Ngữ pháp</h2>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-[#8aa9c8] group-hover:text-[#2b7cc2] group-hover:translate-x-0.5 transition"></i>
+              </div>
+              <p id="homeStatGrammar" class="text-sm font-medium text-[#54708f]">0 ghi chú · 0 kho link</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[#e5f0fb]">
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#fff6e6] text-[#b3741d]">Ngữ pháp &amp; Ghi chú</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#eef6fd] text-[#1f64a1]">Kho link</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
     <!-- Summary Strip -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <section id="summaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
       <div class="card stat-card p-4 flex items-center justify-between gap-2">
         <div class="min-w-0 flex-1">
           <p class="text-xs font-medium text-[#54708f]">Tiến độ lộ trình</p>
@@ -338,6 +498,7 @@
         </div>
       </div>
     </section>
+
 
     <!-- TAB: ROADMAP -->
     <section id="tab-roadmap" class="space-y-4">
@@ -533,6 +694,44 @@
 
       <!-- Main Quiz Card -->
       <div id="quizCardContainer" class="card p-5 sm:p-6 space-y-4"></div>
+    </section>
+
+    <!-- TAB: WRITE PRACTICE -->
+    <section id="tab-write" class="space-y-4 hidden">
+      <div class="card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="writeTopicFilter" aria-label="Chọn chủ đề luyện viết"
+            class="px-3 py-1.5 text-base sm:text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] focus:outline-none focus:border-[#2b7cc2]">
+          </select>
+          <select id="writePoolFilter" aria-label="Chọn nhóm từ luyện viết"
+            class="px-3 py-1.5 text-base sm:text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] focus:outline-none focus:border-[#2b7cc2]">
+            <option value="all">Tất cả từ</option>
+            <option value="due">Cần ôn hôm nay</option>
+            <option value="learning">Hộp 1–2 (Chưa thuộc)</option>
+            <option value="mastered">Hộp 4–5 (Đã thuộc)</option>
+          </select>
+          <span id="writeCountLabel" class="text-xs font-medium text-[#54708f] px-1">0 từ</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnWriteGlobalGuide" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#cfe2f5] bg-[#eef6fd] text-[#1f64a1] hover:bg-[#e1effc] transition">
+            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+            <span>Ẩn chữ mờ</span>
+          </button>
+          <button id="btnWriteAutoplay" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#2b7cc2] bg-[#2b7cc2] text-white hover:bg-[#1f64a1] transition">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            <span>Tự đọc</span>
+          </button>
+          <button id="btnWriteClearAll" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#cfe2f5] bg-white text-[#54708f] hover:border-[#c96268] hover:text-[#c96268] transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Xóa hết nét</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="writeCardsList" class="space-y-4 pb-8"></div>
     </section>
 
     <!-- TAB: TIMER & STREAK -->
@@ -1356,7 +1555,7 @@
     };
 
     let state = loadState();
-    let activeTab = 'roadmap';
+    let activeTab = 'home';
     let selectedCategory = 'Tất cả';
     let confirmCallback = null;
 
@@ -2030,11 +2229,13 @@
 
     function renderAll() {
       renderStats();
+      if (typeof renderHomeHub === 'function') renderHomeHub();
       renderRoadmap();
       renderFlashcard();
       renderVocabList();
       renderLinks();
       if (typeof renderQuizSection === 'function') renderQuizSection();
+      if (activeTab === 'write' && typeof renderWriteSection === 'function') renderWriteSection();
       if (typeof renderTimerSection === 'function') renderTimerSection();
       renderNotes();
       refreshIcons();
@@ -2043,26 +2244,84 @@
     const TAB_STORAGE_KEY = 'korean_study_active_tab_v1';
     const TOPIC_STORAGE_KEY = 'korean_study_active_topic_v1';
 
+    const TAB_TO_GROUP = {
+      roadmap: 'roadmap',
+      timer: 'roadmap',
+      vocab: 'vocab',
+      quiz: 'vocab',
+      write: 'vocab',
+      notes: 'grammar',
+      links: 'grammar'
+    };
+    const GROUP_DEFAULT_TAB = {
+      roadmap: 'roadmap',
+      vocab: 'vocab',
+      grammar: 'notes'
+    };
+
+    function renderHomeHub() {
+      const totalTasks = state.stages.reduce((acc, s) => acc + (s.tasks ? s.tasks.length : 0), 0);
+      const doneTasks = state.stages.reduce((acc, s) => acc + (s.tasks ? s.tasks.filter(t => t.done).length : 0), 0);
+      const streakVal = (document.getElementById('statStreak')?.textContent || '0').trim();
+      const roadmapEl = document.getElementById('homeStatRoadmap');
+      if (roadmapEl) roadmapEl.textContent = `${doneTasks}/${totalTasks} bước · Chuỗi ${streakVal} ngày`;
+
+      const today = todayKey();
+      const dueCount = state.vocab.filter(v => !v.nextReview || v.nextReview <= today).length;
+      const vocabEl = document.getElementById('homeStatVocab');
+      if (vocabEl) vocabEl.textContent = `${state.vocab.length} từ · ${dueCount} cần ôn hôm nay`;
+
+      const grammarEl = document.getElementById('homeStatGrammar');
+      if (grammarEl) grammarEl.textContent = `${state.notes.length} ghi chú · ${state.links.length} link`;
+    }
+
     function switchTab(tab) {
-      const validTabs = ['roadmap', 'vocab', 'quiz', 'timer', 'links', 'notes'];
-      if (!validTabs.includes(tab)) tab = 'roadmap';
+      const validTabs = ['home', 'roadmap', 'vocab', 'quiz', 'write', 'timer', 'links', 'notes'];
+      if (!validTabs.includes(tab)) tab = 'home';
       activeTab = tab;
       try { localStorage.setItem(TAB_STORAGE_KEY, tab); } catch (e) {}
+
+      const isHome = tab === 'home';
+      const activeGroup = TAB_TO_GROUP[tab] || null;
+
+      const subNavWrap = document.getElementById('subTabNavWrap');
+      if (subNavWrap) subNavWrap.classList.toggle('hidden', isHome);
+
+      const stripEl = document.getElementById('summaryStrip');
+      if (stripEl) stripEl.classList.toggle('hidden', !isHome);
+
       document.querySelectorAll('.tab-btn').forEach(btn => {
+        const matchesGroup = !isHome && btn.dataset.group === activeGroup;
+        btn.classList.toggle('hidden', !matchesGroup);
         const isActive = btn.dataset.tab === tab;
         btn.classList.toggle('active', isActive);
         btn.classList.toggle('text-[#54708f]', !isActive);
       });
+
       validTabs.forEach(t => {
-        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tab);
       });
+
+      if (isHome) renderHomeHub();
+      if (tab === 'write' && typeof renderWriteSection === 'function') {
+        renderWriteSection();
+      }
       refreshIcons();
     }
 
-    // Tab clicks
+    // Tab & Home hub clicks
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+    document.querySelectorAll('[data-open-group]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const g = btn.dataset.openGroup;
+        switchTab(GROUP_DEFAULT_TAB[g] || 'home');
+      });
+    });
+    document.getElementById('btnGoHome')?.addEventListener('click', () => switchTab('home'));
+    document.getElementById('btnNavHome')?.addEventListener('click', () => switchTab('home'));
 
     // Close modal handlers
     document.querySelectorAll('[data-close-modal]').forEach(btn => {
@@ -2555,21 +2814,7 @@
       e.target.value = '';
     });
 
-    document.getElementById('btnReset').addEventListener('click', () => {
-      askConfirm(
-        'Khôi phục dữ liệu mẫu?',
-        'Thao tác này sẽ thay thế dữ liệu hiện tại bằng lộ trình, từ vựng và link mẫu. Nên xuất JSON trước nếu muốn giữ lại.',
-        () => {
-          state = clone(DEFAULT_DATA);
-          currentCardId = null;
-          isCardFlipped = false;
-          practiceAllMode = false;
-          saveState();
-          renderAll();
-          showToast('Đã khôi phục dữ liệu mẫu.');
-        }
-      );
-    });
+
 
     // ============================
     // GitHub Gist Auto-Sync
@@ -4098,7 +4343,7 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       const savedTopic = localStorage.getItem(TOPIC_STORAGE_KEY);
       if (savedTopic) selectedVocabTopic = savedTopic;
       const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
-      if (savedTab) switchTab(savedTab);
+      switchTab(savedTab || 'home');
     } catch (e) {}
 
     // Init
@@ -4106,6 +4351,376 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
     if (syncCfg.auto && syncCfg.token && syncCfg.gistId) {
       pullFromGist(true);
     }
+
+    // =========================================================
+    // WRITE PRACTICE TAB (LUYỆN VIẾT TỪNG Ô ÂM TIẾT)
+    // =========================================================
+    let writeGlobalGuide = true;
+    let writeAutoplay = true;
+    let writeCardGuides = {};     // wordId -> boolean (override global)
+    let writeBoxStrokes = {};     // boxKey -> Array<Array<{x,y}>>
+    let writeCardUndoStack = {};  // wordId -> Array<boxKey>
+
+    const RR_CHO = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+    const RR_JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+    const RR_JONG = ['','k','k','k','n','n','n','t','l','k','m','p','l','t','p','l','m','p','p','t','t','ng','t','t','k','t','p','t'];
+
+    function romanizeHangulSyllable(ch) {
+      const code = ch.charCodeAt(0);
+      if (code < 0xAC00 || code > 0xD7A3) return '';
+      const sIndex = code - 0xAC00;
+      const l = Math.floor(sIndex / 588);
+      const v = Math.floor((sIndex % 588) / 28);
+      const t = sIndex % 28;
+      return RR_CHO[l] + RR_JUNG[v] + RR_JONG[t];
+    }
+
+    function speakKorean(text) {
+      if (!text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ko-KR';
+        utter.rate = 0.85;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const koVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ko'));
+        if (koVoice) utter.voice = koVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function populateWriteTopicFilter() {
+      const sel = document.getElementById('writeTopicFilter');
+      if (!sel) return;
+      const prev = sel.value || 'Tất cả';
+      const usedTopics = Array.from(new Set(state.vocab.map(v => v.topic || 'Khác')));
+      const ordered = VOCAB_TOPICS.filter(t => t === 'Tất cả' || usedTopics.includes(t));
+      usedTopics.forEach(t => { if (!ordered.includes(t)) ordered.push(t); });
+      sel.innerHTML = ordered.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      sel.value = ordered.includes(prev) ? prev : 'Tất cả';
+    }
+
+    function getWriteFilteredVocab() {
+      const topicSel = document.getElementById('writeTopicFilter');
+      const poolSel = document.getElementById('writePoolFilter');
+      const tp = topicSel ? topicSel.value : 'Tất cả';
+      const poolType = poolSel ? poolSel.value : 'all';
+      const today = todayKey();
+      return state.vocab.filter(v => {
+        const matchTopic = tp === 'Tất cả' || (v.topic || 'Khác') === tp;
+        if (!matchTopic) return false;
+        const box = Number(v.box) || 1;
+        if (poolType === 'due') return !v.nextReview || v.nextReview <= today;
+        if (poolType === 'learning') return box <= 2;
+        if (poolType === 'mastered') return box >= 4;
+        return true;
+      });
+    }
+
+    function redrawWriteCanvas(canvas, boxKey) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.max(window.devicePixelRatio || 1, 1);
+      const targetW = Math.round(rect.width * dpr);
+      const targetH = Math.round(rect.height * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const strokes = writeBoxStrokes[boxKey] || [];
+      ctx.strokeStyle = '#17304d';
+      ctx.lineWidth = Math.max(4, Math.min(6.5, rect.width * 0.048));
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const stroke of strokes) {
+        if (!stroke || stroke.length === 0) continue;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x * rect.width, stroke[0].y * rect.height);
+        if (stroke.length === 1) {
+          ctx.lineTo(stroke[0].x * rect.width + 0.1, stroke[0].y * rect.height + 0.1);
+        } else {
+          for (let i = 1; i < stroke.length; i++) {
+            ctx.lineTo(stroke[i].x * rect.width, stroke[i].y * rect.height);
+          }
+        }
+        ctx.stroke();
+      }
+    }
+
+    function initWriteCanvasEvents(canvas, wordId, boxKey) {
+      let drawing = false;
+      let activeStroke = null;
+      let activePointerId = null;
+
+      const getNormPos = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (clientX - rect.left) / (rect.width || 1))),
+          y: Math.max(0, Math.min(1, (clientY - rect.top) / (rect.height || 1)))
+        };
+      };
+
+      const startStroke = (clientX, clientY) => {
+        drawing = true;
+        activeStroke = [getNormPos(clientX, clientY)];
+        if (!writeBoxStrokes[boxKey]) writeBoxStrokes[boxKey] = [];
+        writeBoxStrokes[boxKey].push(activeStroke);
+        if (!writeCardUndoStack[wordId]) writeCardUndoStack[wordId] = [];
+        writeCardUndoStack[wordId].push(boxKey);
+        redrawWriteCanvas(canvas, boxKey);
+      };
+
+      const moveStroke = (clientX, clientY) => {
+        if (!drawing || !activeStroke) return;
+        const p = getNormPos(clientX, clientY);
+        const last = activeStroke[activeStroke.length - 1];
+        if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= 0.004) {
+          activeStroke.push(p);
+          redrawWriteCanvas(canvas, boxKey);
+        }
+      };
+
+      const endStroke = () => {
+        drawing = false;
+        activeStroke = null;
+        activePointerId = null;
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (activePointerId !== null && activePointerId !== e.pointerId) return;
+        activePointerId = e.pointerId;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        startStroke(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        moveStroke(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        if (e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        endStroke();
+      });
+
+      canvas.addEventListener('pointercancel', endStroke);
+      canvas.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+      canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); });
+    }
+
+    function updateWriteToolbarButtons() {
+      const guideBtn = document.getElementById('btnWriteGlobalGuide');
+      if (guideBtn) {
+        guideBtn.innerHTML = writeGlobalGuide
+          ? '<i data-lucide="eye-off" class="w-3.5 h-3.5"></i><span>Ẩn chữ mờ</span>'
+          : '<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Hiện chữ mờ</span>';
+      }
+      const autoBtn = document.getElementById('btnWriteAutoplay');
+      if (autoBtn) {
+        autoBtn.className = writeAutoplay
+          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#2b7cc2] bg-[#2b7cc2] text-white hover:bg-[#1f64a1] transition'
+          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#cfe2f5] bg-white text-[#54708f] hover:bg-[#eef6fd] transition';
+      }
+    }
+
+    function renderWriteSection() {
+      populateWriteTopicFilter();
+      updateWriteToolbarButtons();
+      const listEl = document.getElementById('writeCardsList');
+      const countEl = document.getElementById('writeCountLabel');
+      if (!listEl) return;
+
+      const words = getWriteFilteredVocab();
+      if (countEl) countEl.textContent = `${words.length} từ`;
+
+      if (words.length === 0) {
+        listEl.innerHTML = `
+          <div class="card p-10 text-center text-[#54708f] text-sm">
+            Không có từ nào trong bộ lọc này. Hãy đổi chủ đề hoặc thêm từ mới ở tab Từ vựng nhé.
+          </div>`;
+        refreshIcons();
+        return;
+      }
+
+      listEl.innerHTML = words.map((v, idx) => {
+        const showGuide = Object.prototype.hasOwnProperty.call(writeCardGuides, v.id)
+          ? writeCardGuides[v.id]
+          : writeGlobalGuide;
+        const chars = Array.from((v.word || '').trim());
+        const boxesHtml = chars.map((ch, cIdx) => {
+          if (ch === ' ') {
+            return `<div class="w-4 sm:w-6 shrink-0" aria-hidden="true"></div>`;
+          }
+          const isHangul = ch.charCodeAt(0) >= 0xAC00 && ch.charCodeAt(0) <= 0xD7A3;
+          const boxKey = `${v.id}__${cIdx}`;
+          const rr = isHangul ? romanizeHangulSyllable(ch) : '';
+          return `
+            <div class="flex flex-col items-center gap-1">
+              <div class="write-syllable-box" data-box-key="${escapeHtml(boxKey)}">
+                <div class="write-syllable-guide kr ${showGuide ? '' : 'hidden'}" data-guide-word="${escapeHtml(v.id)}">${escapeHtml(ch)}</div>
+                <canvas class="write-syllable-canvas" data-word-id="${escapeHtml(v.id)}" data-box-key="${escapeHtml(boxKey)}"></canvas>
+              </div>
+              <span class="text-xs font-medium text-[#54708f] min-h-[1rem]">${escapeHtml(rr)}</span>
+            </div>`;
+        }).join('');
+
+        const hasNext = idx < words.length - 1;
+        return `
+          <article id="write-card-${idx}" class="card p-5 sm:p-6 flex flex-col items-center gap-4" data-write-card="${escapeHtml(v.id)}" data-write-idx="${idx}">
+            <div class="text-center space-y-1">
+              <div class="text-3xl sm:text-4xl font-bold kr text-[#17304d] tracking-wide">${escapeHtml(v.word || '')}</div>
+              ${v.pron ? `<div class="text-sm sm:text-base font-semibold text-[#c96268]">${escapeHtml(v.pron)}</div>` : ''}
+              <div class="text-sm text-[#54708f]">${escapeHtml(v.meaning || '')}</div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" data-write-action="speak" data-word="${escapeHtml(v.word || '')}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#cfe2f5] bg-[#eef6fd] text-[#1f64a1] hover:bg-[#dceeff] transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                Phát âm
+              </button>
+              <button type="button" data-write-action="undo" data-word-id="${escapeHtml(v.id)}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#cfe2f5] bg-white text-[#54708f] hover:bg-[#eef6fd] hover:text-[#1f64a1] transition">
+                <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                Hoàn tác
+              </button>
+              <button type="button" data-write-action="clear" data-word-id="${escapeHtml(v.id)}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#cfe2f5] bg-white text-[#54708f] hover:border-[#c96268] hover:text-[#c96268] transition">
+                <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                Xóa nét
+              </button>
+              <button type="button" data-write-action="toggle-guide" data-word-id="${escapeHtml(v.id)}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-[#cfe2f5] bg-white text-[#54708f] hover:bg-[#eef6fd] hover:text-[#1f64a1] transition">
+                <i data-lucide="${showGuide ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                <span>${showGuide ? 'Ẩn chữ mờ' : 'Hiện chữ mờ'}</span>
+              </button>
+            </div>
+
+            <div class="w-full flex flex-wrap items-start justify-center gap-2.5 sm:gap-3 pt-1">
+              ${boxesHtml}
+            </div>
+
+            ${hasNext ? `
+              <button type="button" data-write-action="next" data-next-idx="${idx + 1}" data-next-word="${escapeHtml(words[idx + 1].word || '')}"
+                aria-label="Chuyển xuống từ tiếp theo"
+                class="mt-1 w-9 h-9 rounded-full bg-[#c96268] hover:bg-[#b54f55] text-white shadow-sm flex items-center justify-center transition active:scale-95">
+                <i data-lucide="chevron-down" class="w-5 h-5"></i>
+              </button>` : ''}
+          </article>`;
+      }).join('');
+
+      refreshIcons();
+
+      requestAnimationFrame(() => {
+        listEl.querySelectorAll('.write-syllable-canvas').forEach(canvas => {
+          const wordId = canvas.dataset.wordId;
+          const boxKey = canvas.dataset.boxKey;
+          initWriteCanvasEvents(canvas, wordId, boxKey);
+          redrawWriteCanvas(canvas, boxKey);
+        });
+      });
+    }
+
+    document.getElementById('writeTopicFilter')?.addEventListener('change', renderWriteSection);
+    document.getElementById('writePoolFilter')?.addEventListener('change', renderWriteSection);
+
+    document.getElementById('btnWriteGlobalGuide')?.addEventListener('click', () => {
+      writeGlobalGuide = !writeGlobalGuide;
+      writeCardGuides = {};
+      updateWriteToolbarButtons();
+      document.querySelectorAll('#writeCardsList .write-syllable-guide').forEach(el => {
+        el.classList.toggle('hidden', !writeGlobalGuide);
+      });
+      document.querySelectorAll('#writeCardsList [data-write-action="toggle-guide"]').forEach(btn => {
+        btn.innerHTML = `<i data-lucide="${writeGlobalGuide ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i><span>${writeGlobalGuide ? 'Ẩn chữ mờ' : 'Hiện chữ mờ'}</span>`;
+      });
+      refreshIcons();
+    });
+
+    document.getElementById('btnWriteAutoplay')?.addEventListener('click', () => {
+      writeAutoplay = !writeAutoplay;
+      updateWriteToolbarButtons();
+    });
+
+    document.getElementById('btnWriteClearAll')?.addEventListener('click', () => {
+      writeBoxStrokes = {};
+      writeCardUndoStack = {};
+      document.querySelectorAll('#writeCardsList .write-syllable-canvas').forEach(canvas => {
+        redrawWriteCanvas(canvas, canvas.dataset.boxKey);
+      });
+    });
+
+    document.getElementById('writeCardsList')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-write-action]');
+      if (!btn) return;
+      const action = btn.dataset.writeAction;
+      if (action === 'speak') {
+        speakKorean(btn.dataset.word || '');
+      } else if (action === 'undo') {
+        const wordId = btn.dataset.wordId;
+        const stack = writeCardUndoStack[wordId];
+        if (stack && stack.length > 0) {
+          const lastBoxKey = stack.pop();
+          if (writeBoxStrokes[lastBoxKey] && writeBoxStrokes[lastBoxKey].length > 0) {
+            writeBoxStrokes[lastBoxKey].pop();
+          }
+          const canvas = document.querySelector(`.write-syllable-canvas[data-box-key="${CSS.escape(lastBoxKey)}"]`);
+          if (canvas) redrawWriteCanvas(canvas, lastBoxKey);
+        }
+      } else if (action === 'clear') {
+        const wordId = btn.dataset.wordId;
+        writeCardUndoStack[wordId] = [];
+        document.querySelectorAll(`.write-syllable-canvas[data-word-id="${CSS.escape(wordId)}"]`).forEach(canvas => {
+          const bk = canvas.dataset.boxKey;
+          writeBoxStrokes[bk] = [];
+          redrawWriteCanvas(canvas, bk);
+        });
+      } else if (action === 'toggle-guide') {
+        const wordId = btn.dataset.wordId;
+        const current = Object.prototype.hasOwnProperty.call(writeCardGuides, wordId)
+          ? writeCardGuides[wordId]
+          : writeGlobalGuide;
+        const nextVal = !current;
+        writeCardGuides[wordId] = nextVal;
+        document.querySelectorAll(`.write-syllable-guide[data-guide-word="${CSS.escape(wordId)}"]`).forEach(el => {
+          el.classList.toggle('hidden', !nextVal);
+        });
+        btn.innerHTML = `<i data-lucide="${nextVal ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i><span>${nextVal ? 'Ẩn chữ mờ' : 'Hiện chữ mờ'}</span>`;
+        refreshIcons();
+      } else if (action === 'next') {
+        const nextIdx = btn.dataset.nextIdx;
+        const nextWord = btn.dataset.nextWord || '';
+        const nextCard = document.getElementById(`write-card-${nextIdx}`);
+        if (nextCard) {
+          document.querySelectorAll('#writeCardsList .write-card-active').forEach(c => c.classList.remove('write-card-active'));
+          nextCard.classList.add('write-card-active');
+          nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (writeAutoplay && nextWord) {
+          setTimeout(() => speakKorean(nextWord), 280);
+        }
+      }
+    });
+
+    let writeResizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (activeTab !== 'write') return;
+      clearTimeout(writeResizeTimer);
+      writeResizeTimer = setTimeout(() => {
+        document.querySelectorAll('#writeCardsList .write-syllable-canvas').forEach(canvas => {
+          redrawWriteCanvas(canvas, canvas.dataset.boxKey);
+        });
+      }, 150);
+    });
+
   </script>
 </body>
 </html>
