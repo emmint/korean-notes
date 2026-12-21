@@ -4683,20 +4683,6 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       }
     });
 
-    // Restore last active tab & topic across reloads
-    try {
-      const savedTopic = localStorage.getItem(TOPIC_STORAGE_KEY);
-      if (savedTopic) selectedVocabTopic = savedTopic;
-      const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
-      switchTab(savedTab || 'home');
-    } catch (e) {}
-
-    // Init
-    renderAll();
-    if (syncCfg.auto && syncCfg.token && syncCfg.gistId) {
-      pullFromGist(true);
-    }
-
     // =========================================================
     // WRITE PRACTICE TAB (LUYỆN VIẾT TỪNG Ô ÂM TIẾT)
     // =========================================================
@@ -5452,6 +5438,20 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       if (window.lucide && window.lucide.createIcons) refreshIcons();
     }
 
+
+    // Restore last active tab & topic across reloads
+    try {
+      const savedTopic = localStorage.getItem(TOPIC_STORAGE_KEY);
+      if (savedTopic) selectedVocabTopic = savedTopic;
+      const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
+      switchTab(savedTab || 'home');
+    } catch (e) {}
+
+    // Init
+    renderAll();
+    if (syncCfg.auto && syncCfg.token && syncCfg.gistId) {
+      pullFromGist(true);
+    }
   </script>
 </body>
 </html>
