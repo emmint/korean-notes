@@ -278,6 +278,40 @@
       border-color: #79b8ee !important;
       box-shadow: 0 8px 26px rgba(43, 124, 194, 0.14) !important;
     }
+    .char-card {
+      background: #ffffff;
+      border: 1.5px solid #d5e6f7;
+      border-radius: 14px;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .char-card:hover {
+      border-color: #68b5f5;
+      background: #f5faff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(43, 124, 194, 0.12);
+    }
+    .char-card:active {
+      transform: scale(0.97);
+    }
+    .hangul-pill {
+      transition: all 0.14s ease;
+    }
+    .hangul-pill.active {
+      background: linear-gradient(135deg, #499ee3 0%, #2b7cc2 100%);
+      color: #ffffff;
+      border-color: #2b7cc2;
+      box-shadow: 0 2px 8px rgba(43, 124, 194, 0.25);
+    }
+    .layout-diagram {
+      width: 88px;
+      height: 88px;
+      border: 2px solid #9cc8f0;
+      border-radius: 14px;
+      background: #f7fbff;
+      padding: 6px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -342,6 +376,10 @@
           <span id="streakBadge" class="hidden text-[11px] font-semibold px-1.5 py-0.2 rounded-full bg-[#fdf6e9] text-[#b3741d]">0</span>
         </button>
 
+        <button data-tab="hangul" data-group="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+          <i data-lucide="languages" class="w-4 h-4"></i>
+          Bảng chữ cái
+        </button>
         <button data-tab="vocab" data-group="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
           <i data-lucide="repeat" class="w-4 h-4"></i>
           Từ vựng (Nhai lại)
@@ -410,6 +448,7 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[#e5f0fb]">
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#fff6e6] text-[#b3741d]">Bảng chữ cái</span>
             <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#e8f7f1] text-[#2e8468]">Từ vựng</span>
             <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#eef6fd] text-[#1f64a1]">Trả từ vựng</span>
             <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#fdeff1] text-[#c96268]">Luyện viết</span>
@@ -517,6 +556,222 @@
     </section>
 
     <!-- TAB: VOCAB (SPACED REPETITION) -->
+    <!-- TAB: HANGUL ALPHABET -->
+    <section id="tab-hangul" class="space-y-5 hidden">
+      <section id="sec-vowels" class="card p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-[#17304d] flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#2b7cc2]"></span>
+          1. Nguyên âm (21 chữ)
+        </h2>
+        <div class="flex items-center gap-2 text-[11px] font-medium">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#eef6fd] text-[#1f64a1]">Dọc: đứng bên phải</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#fff6e6] text-[#b3741d]">Ngang: nằm bên dưới</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#e8f7f1] text-[#2e8468]">Kép: bao dưới &amp; phải</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[#54708f]">10 Nguyên âm cơ bản (đơn)</h3>
+        <div id="gridBasicVowels" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <div class="space-y-2.5 pt-2 border-t border-[#e5f0fb]">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[#54708f]">11 Nguyên âm kép (ghép)</h3>
+        <div id="gridDoubleVowels" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 2. CONSONANTS -->
+    <section id="sec-consonants" class="card p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-[#17304d] flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#2e8468]"></span>
+          2. Phụ âm (19 chữ)
+        </h2>
+        <span class="text-xs text-[#54708f]">Lưu ý: <strong class="kr text-[#17304d]">ㅇ</strong> đứng đầu là <b>câm</b>, đứng cuối đọc là <b>ng</b></span>
+      </div>
+
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[#54708f]">14 Phụ âm cơ bản</h3>
+        <div id="gridBasicCons" class="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-7 gap-2.5"></div>
+      </div>
+
+      <div class="space-y-2.5 pt-2 border-t border-[#e5f0fb]">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[#54708f]">5 Phụ âm kép (âm căng, đọc chắc &amp; dứt khoát)</h3>
+        <div id="gridDoubleCons" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- Trio comparison -->
+      <div class="rounded-xl bg-[#f4f9fe] border border-[#d6e7f7] p-3.5 text-xs space-y-2">
+        <div class="font-semibold text-[#17304d]">Mẹo phân biệt 3 nhóm phụ âm dễ nhầm (Thường · Bật hơi · Căng):</div>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-center">
+          <div class="bg-white rounded-lg p-2 border border-[#e0eefb]"><span class="kr font-bold text-base">ㄱ · ㅋ · ㄲ</span><div class="text-[#54708f] mt-0.5">g/k · kh · c (căng)</div></div>
+          <div class="bg-white rounded-lg p-2 border border-[#e0eefb]"><span class="kr font-bold text-base">ㄷ · ㅌ · ㄸ</span><div class="text-[#54708f] mt-0.5">d/t · th · t (căng)</div></div>
+          <div class="bg-white rounded-lg p-2 border border-[#e0eefb]"><span class="kr font-bold text-base">ㅂ · ㅍ · ㅃ</span><div class="text-[#54708f] mt-0.5">b/p · ph · p (căng)</div></div>
+          <div class="bg-white rounded-lg p-2 border border-[#e0eefb]"><span class="kr font-bold text-base">ㅈ · ㅊ · ㅉ</span><div class="text-[#54708f] mt-0.5">j · ch · ch (căng)</div></div>
+          <div class="bg-white rounded-lg p-2 border border-[#e0eefb]"><span class="kr font-bold text-base">ㅅ · ㅆ</span><div class="text-[#54708f] mt-0.5">s (nhẹ) · ss (gắt)</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HOW TO COMBINE + INTERACTIVE BUILDER -->
+    <section id="sec-combine" class="card p-4 sm:p-6 space-y-5">
+      <h2 class="text-base sm:text-lg font-bold text-[#17304d] flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#c07b1c]"></span>
+        3. Cách viết &amp; ghép chữ (Chữ nào trái, chữ nào phải?)
+      </h2>
+
+      <!-- 4 visual layout cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Vertical vowel -->
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[#f7fbff] border border-[#d6e7f7]">
+          <div class="layout-diagram flex gap-1.5">
+            <div class="flex-1 rounded-lg bg-[#e3f1fd] border border-[#8cc0ee] flex items-center justify-center font-bold text-xs text-[#1f64a1]">PA</div>
+            <div class="flex-1 rounded-lg bg-[#fdeff1] border border-[#e6a4aa] flex items-center justify-center font-bold text-xs text-[#b54f55]">NA</div>
+          </div>
+          <div class="space-y-1 text-xs">
+            <div class="font-bold text-sm text-[#17304d]">Trái – Phải (Nguyên âm đứng dọc)</div>
+            <div class="text-[#54708f]">Áp dụng cho: <span class="kr font-semibold text-[#17304d]">ㅏ ㅑ ㅓ ㅕ ㅣ ㅐ ㅒ ㅔ ㅖ</span></div>
+            <div class="text-[#1f64a1] font-medium">Ví dụ: <span class="kr font-bold">ㄱ + ㅏ = 가</span> (ga), <span class="kr font-bold">ㄴ + ㅓ = 너</span> (neo)</div>
+          </div>
+        </div>
+
+        <!-- Horizontal vowel -->
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[#fffaf2] border border-[#f2dcc0]">
+          <div class="layout-diagram flex flex-col gap-1.5">
+            <div class="flex-1 rounded-lg bg-[#e3f1fd] border border-[#8cc0ee] flex items-center justify-center font-bold text-xs text-[#1f64a1]">PA</div>
+            <div class="flex-1 rounded-lg bg-[#fff2dc] border border-[#e8bc7d] flex items-center justify-center font-bold text-xs text-[#b3741d]">NA</div>
+          </div>
+          <div class="space-y-1 text-xs">
+            <div class="font-bold text-sm text-[#17304d]">Trên – Dưới (Nguyên âm nằm ngang)</div>
+            <div class="text-[#54708f]">Áp dụng cho: <span class="kr font-semibold text-[#17304d]">ㅗ ㅛ ㅜ ㅠ ㅡ</span></div>
+            <div class="text-[#b3741d] font-medium">Ví dụ: <span class="kr font-bold">ㄱ + ㅗ = 고</span> (go), <span class="kr font-bold">ㅁ + ㅜ = 무</span> (mu)</div>
+          </div>
+        </div>
+
+        <!-- Compound L-shape vowel -->
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[#f4fbf8] border border-[#c8e7da]">
+          <div class="layout-diagram grid grid-cols-2 grid-rows-2 gap-1">
+            <div class="rounded-md bg-[#e3f1fd] border border-[#8cc0ee] flex items-center justify-center font-bold text-[11px] text-[#1f64a1]">PA</div>
+            <div class="row-span-2 rounded-md bg-[#e8f7f1] border border-[#7ec9ad] flex items-center justify-center font-bold text-[10px] text-[#2e8468]">NA</div>
+            <div class="rounded-md bg-[#e8f7f1] border border-[#7ec9ad] flex items-center justify-center font-bold text-[10px] text-[#2e8468]">NA</div>
+          </div>
+          <div class="space-y-1 text-xs">
+            <div class="font-bold text-sm text-[#17304d]">Góc trên trái – Bao dưới phải (Nguyên âm ghép)</div>
+            <div class="text-[#54708f]">Áp dụng cho: <span class="kr font-semibold text-[#17304d]">ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ</span></div>
+            <div class="text-[#2e8468] font-medium">Ví dụ: <span class="kr font-bold">ㄱ + ㅘ = 과</span> (gwa), <span class="kr font-bold">ㅁ + ㅝ = 뭐</span> (mwo)</div>
+          </div>
+        </div>
+
+        <!-- With Batchim -->
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-[#fdf6f7] border border-[#f0cfd4]">
+          <div class="layout-diagram flex flex-col gap-1">
+            <div class="flex-[1.3] flex gap-1">
+              <div class="flex-1 rounded-md bg-[#e3f1fd] border border-[#8cc0ee] flex items-center justify-center font-bold text-[10px] text-[#1f64a1]">PA</div>
+              <div class="flex-1 rounded-md bg-[#fdeff1] border border-[#e6a4aa] flex items-center justify-center font-bold text-[10px] text-[#b54f55]">NA</div>
+            </div>
+            <div class="flex-1 rounded-md bg-[#f5e7f7] border border-[#cf9fd8] flex items-center justify-center font-bold text-[10px] text-[#7b3d87]">Batchim</div>
+          </div>
+          <div class="space-y-1 text-xs">
+            <div class="font-bold text-sm text-[#17304d]">Có phụ âm cuối (Batchim · 받침)</div>
+            <div class="text-[#54708f]">Phụ âm cuối luôn nằm <b>dưới cùng</b> của khối chữ.</div>
+            <div class="text-[#7b3d87] font-medium">Ví dụ: <span class="kr font-bold">ㅎ+ㅏ+ㄴ = 한</span> (han), <span class="kr font-bold">ㄱ+ㅜ+ㄱ = 국</span> (guk)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini interactive syllable builder -->
+      <div class="rounded-2xl bg-gradient-to-br from-[#eef6fd] via-white to-[#f2faf6] border border-[#cfe2f5] p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-[#17304d]">Thử ghép chữ trực tiếp</h3>
+          <span id="builderRuleBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-white border border-[#cfe2f5] text-[#1f64a1]">Trái – Phải</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-8 space-y-3 text-xs">
+            <div>
+              <div class="font-semibold text-[#54708f] mb-1.5">1. Chọn phụ âm đầu (PA):</div>
+              <div id="builderCons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div>
+              <div class="font-semibold text-[#54708f] mb-1.5">2. Chọn nguyên âm (NA):</div>
+              <div id="builderVowels" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div>
+              <div class="font-semibold text-[#54708f] mb-1.5">3. Phụ âm cuối (Batchim — tùy chọn):</div>
+              <div id="builderJong" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col items-center justify-center bg-white border border-[#cfe2f5] rounded-2xl p-5 gap-2 shadow-sm">
+            <div id="builderResult" class="text-7xl font-bold kr text-[#17304d] leading-none">가</div>
+            <div id="builderFormula" class="text-xs font-medium text-[#54708f]">ㄱ + ㅏ</div>
+            <div id="builderRom" class="text-base font-bold text-[#c96268]">ga</div>
+            <button id="btnBuilderSpeak" type="button"
+              class="mt-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#2b7cc2] hover:bg-[#1f64a1] text-white text-xs font-semibold transition active:scale-95">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              Nghe phát âm
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BASIC RULES & BATCHIM -->
+    <section id="sec-batchim" class="card p-4 sm:p-6 space-y-5">
+      <h2 class="text-base sm:text-lg font-bold text-[#17304d] flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#c96268]"></span>
+        4. Batchim &amp; kiến thức viết cơ bản
+      </h2>
+
+      <!-- 7 ending sounds table -->
+      <div class="space-y-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-[#54708f]">7 nhóm âm cuối (Batchim · 받침)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-[#eef6fd] text-[#17304d] text-left">
+                <th class="px-3 py-2 rounded-tl-lg font-semibold">Phụ âm cuối</th>
+                <th class="px-3 py-2 font-semibold">Âm đọc</th>
+                <th class="px-3 py-2 rounded-tr-lg font-semibold">Ví dụ</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#e5f0fb]">
+              <tr><td class="px-3 py-2 kr font-semibold">ㄱ, ㅋ, ㄲ</td><td class="px-3 py-2 font-medium text-[#2b7cc2]">k</td><td class="px-3 py-2 kr">박 [박], 부엌 [부억], 밖 [박]</td></tr>
+              <tr><td class="px-3 py-2 kr font-semibold">ㄴ</td><td class="px-3 py-2 font-medium text-[#2b7cc2]">n</td><td class="px-3 py-2 kr">산 (san — núi)</td></tr>
+              <tr><td class="px-3 py-2 kr font-semibold">ㄷ, ㅌ, ㅅ, ㅆ, ㅈ, ㅊ, ㅎ</td><td class="px-3 py-2 font-medium text-[#2b7cc2]">t</td><td class="px-3 py-2 kr">옷 [옫], 낮 [낟], 꽃 [꼳]</td></tr>
+              <tr><td class="px-3 py-2 kr font-semibold">ㄹ</td><td class="px-3 py-2 font-medium text-[#2b7cc2]">l</td><td class="px-3 py-2 kr">물 (mul — nước), 말 (mal — ngựa/lời nói)</td></tr>
+              <tr><td class="px-3 py-2 kr font-semibold">ㅁ</td><td class="px-3 py-2 font-medium text-[#2b7cc2]">m</td><td class="px-3 py-2 kr">밤 (bam — đêm), 곰 (gom — gấu)</td></tr>
+              <tr><td class="px-3 py-2 kr font-semibold">ㅂ, ㅍ</td><td class="px-3 py-2 font-medium text-[#2b7cc2]">p</td><td class="px-3 py-2 kr">밥 (bap — cơm), 앞 [압]</td></tr>
+              <tr><td class="px-3 py-2 kr font-semibold">ㅇ</td><td class="px-3 py-2 font-medium text-[#2b7cc2]">ng</td><td class="px-3 py-2 kr">강 (gang — sông), 방 (bang — phòng)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4 core writing & pronunciation rules -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="p-3.5 rounded-xl bg-[#f7fbff] border border-[#d6e7f7] space-y-1">
+          <div class="font-bold text-[#17304d]">Thứ tự nét viết chuẩn</div>
+          <p class="text-[#54708f]">Luôn viết từ <b>trên xuống dưới</b>, từ <b>trái sang phải</b>. Phụ âm viết trước, nguyên âm viết sau, batchim viết cuối cùng.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#f7fbff] border border-[#d6e7f7] space-y-1">
+          <div class="font-bold text-[#17304d]">Không có nguyên âm đứng một mình</div>
+          <p class="text-[#54708f]">Mọi âm tiết bắt đầu bằng nguyên âm đều phải gắn thêm <span class="kr font-bold text-[#17304d]">ㅇ</span> câm (vd: viết <span class="kr font-bold">아</span>, không viết trần <span class="kr">ㅏ</span>).</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#f7fbff] border border-[#d6e7f7] space-y-1">
+          <div class="font-bold text-[#17304d]">Quy tắc nối âm (연음)</div>
+          <p class="text-[#54708f]">Khi có batchim gặp <span class="kr font-bold">ㅇ</span> ở âm sau thì đá batchim sang đọc nối: <span class="kr font-semibold text-[#1f64a1]">한국어 → [한구거]</span>, <span class="kr font-semibold text-[#1f64a1]">먹어요 → [머거요]</span>.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#f7fbff] border border-[#d6e7f7] space-y-1">
+          <div class="font-bold text-[#17304d]">Âm mũi hóa &amp; bật hơi hay gặp</div>
+          <p class="text-[#54708f]"><span class="kr font-semibold text-[#1f64a1]">ㅂ</span> gặp <span class="kr font-semibold text-[#1f64a1]">ㄴ</span> đọc thành <b>m</b>: <span class="kr font-bold">입니다 → [임니다]</span>. Gặp <span class="kr font-semibold text-[#1f64a1]">ㅎ</span> thì bật hơi: <span class="kr font-bold">좋다 → [조타]</span>.</p>
+        </div>
+      </div>
+    </section>
+    </section>
+
     <section id="tab-vocab" class="space-y-4 hidden">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -2333,6 +2588,7 @@
     const TAB_TO_GROUP = {
       roadmap: 'roadmap',
       timer: 'roadmap',
+      hangul: 'vocab',
       vocab: 'vocab',
       quiz: 'vocab',
       write: 'vocab',
@@ -2362,7 +2618,7 @@
     }
 
     function switchTab(tab) {
-      const validTabs = ['home', 'roadmap', 'vocab', 'quiz', 'write', 'timer', 'links', 'notes'];
+      const validTabs = ['home', 'roadmap', 'hangul', 'vocab', 'quiz', 'write', 'timer', 'links', 'notes'];
       if (!validTabs.includes(tab)) tab = 'home';
       activeTab = tab;
       try { localStorage.setItem(TAB_STORAGE_KEY, tab); } catch (e) {}
@@ -2390,6 +2646,9 @@
       });
 
       if (isHome) renderHomeHub();
+      if (tab === 'hangul' && typeof initHangulTab === 'function') {
+        initHangulTab();
+      }
       if (tab === 'write' && typeof renderWriteSection === 'function') {
         renderWriteSection();
       }
@@ -5018,6 +5277,180 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
         });
       }, 150);
     });
+
+
+    // =========================================================
+    // HANGUL ALPHABET TAB (BẢNG CHỮ CÁI)
+    // =========================================================
+    let hangulTabInitialized = false;
+    function initHangulTab() {
+      if (hangulTabInitialized) return;
+      hangulTabInitialized = true;
+    const BASIC_VOWELS = [
+        { ch: 'ㅏ', sample: '아', rom: 'a', hint: 'như "a"', dir: 'v' },
+        { ch: 'ㅑ', sample: '야', rom: 'ya', hint: 'như "ya"', dir: 'v' },
+        { ch: 'ㅓ', sample: '어', rom: 'eo', hint: 'giữa "ơ" và "o"', dir: 'v' },
+        { ch: 'ㅕ', sample: '여', rom: 'yeo', hint: 'như "yơ/yo"', dir: 'v' },
+        { ch: 'ㅗ', sample: '오', rom: 'o', hint: 'như "ô" tròn môi', dir: 'h' },
+        { ch: 'ㅛ', sample: '요', rom: 'yo', hint: 'như "yô"', dir: 'h' },
+        { ch: 'ㅜ', sample: '우', rom: 'u', hint: 'như "u"', dir: 'h' },
+        { ch: 'ㅠ', sample: '유', rom: 'yu', hint: 'như "yu"', dir: 'h' },
+        { ch: 'ㅡ', sample: '으', rom: 'eu', hint: 'như "ư" môi dẹt', dir: 'h' },
+        { ch: 'ㅣ', sample: '이', rom: 'i', hint: 'như "i"', dir: 'v' }
+      ];
+
+      const DOUBLE_VOWELS = [
+        { ch: 'ㅐ', sample: '애', rom: 'ae', hint: 'như "e/ae"', recipe: 'ㅏ + ㅣ', dir: 'v' },
+        { ch: 'ㅒ', sample: '얘', rom: 'yae', hint: 'như "ye"', recipe: 'ㅑ + ㅣ', dir: 'v' },
+        { ch: 'ㅔ', sample: '에', rom: 'e', hint: 'như "ê/e"', recipe: 'ㅓ + ㅣ', dir: 'v' },
+        { ch: 'ㅖ', sample: '예', rom: 'ye', hint: 'như "yê"', recipe: 'ㅕ + ㅣ', dir: 'v' },
+        { ch: 'ㅘ', sample: '와', rom: 'wa', hint: 'như "oa/wa"', recipe: 'ㅗ + ㅏ', dir: 'c' },
+        { ch: 'ㅙ', sample: '왜', rom: 'wae', hint: 'như "oe/we"', recipe: 'ㅗ + ㅐ', dir: 'c' },
+        { ch: 'ㅚ', sample: '외', rom: 'oe', hint: 'như "uê/we"', recipe: 'ㅗ + ㅣ', dir: 'c' },
+        { ch: 'ㅝ', sample: '워', rom: 'wo', hint: 'như "uo/wơ"', recipe: 'ㅜ + ㅓ', dir: 'c' },
+        { ch: 'ㅞ', sample: '웨', rom: 'we', hint: 'như "uê/we"', recipe: 'ㅜ + ㅔ', dir: 'c' },
+        { ch: 'ㅟ', sample: '위', rom: 'wi', hint: 'như "uy/wi"', recipe: 'ㅜ + ㅣ', dir: 'c' },
+        { ch: 'ㅢ', sample: '의', rom: 'ui', hint: 'ư + i nhanh', recipe: 'ㅡ + ㅣ', dir: 'c' }
+      ];
+
+      const BASIC_CONS = [
+        { ch: 'ㄱ', sample: '가', name: '기역', rom: 'g / k', hint: 'g nhẹ (đầu), k (cuối)' },
+        { ch: 'ㄴ', sample: '나', name: '니은', rom: 'n', hint: 'như "n"' },
+        { ch: 'ㄷ', sample: '다', name: '디귿', rom: 'd / t', hint: 'd nhẹ (đầu), t (cuối)' },
+        { ch: 'ㄹ', sample: '라', name: '리을', rom: 'r / l', hint: 'r nhẹ / l (cuối)' },
+        { ch: 'ㅁ', sample: '마', name: '미음', rom: 'm', hint: 'như "m"' },
+        { ch: 'ㅂ', sample: '바', name: '비읍', rom: 'b / p', hint: 'b nhẹ (đầu), p (cuối)' },
+        { ch: 'ㅅ', sample: '사', name: '시옷', rom: 's / t', hint: 's nhẹ, gặp ㅣ → x' },
+        { ch: 'ㅇ', sample: '아', name: '이응', rom: 'câm / ng', hint: 'đầu: câm · cuối: ng' },
+        { ch: 'ㅈ', sample: '자', name: '지읒', rom: 'j / t', hint: 'giữa "j" và "ch"' },
+        { ch: 'ㅊ', sample: '차', name: '치읓', rom: 'ch', hint: 'ch bật hơi mạnh' },
+        { ch: 'ㅋ', sample: '카', name: '키읔', rom: 'k', hint: 'kh bật hơi mạnh' },
+        { ch: 'ㅌ', sample: '타', name: '티읕', rom: 't', hint: 'th bật hơi mạnh' },
+        { ch: 'ㅍ', sample: '파', name: '피읖', rom: 'p', hint: 'ph bật hơi mạnh' },
+        { ch: 'ㅎ', sample: '하', name: '히읗', rom: 'h', hint: 'như "h"' }
+      ];
+
+      const DOUBLE_CONS = [
+        { ch: 'ㄲ', sample: '까', name: '쌍기역', rom: 'kk', hint: 'c căng, không bật hơi' },
+        { ch: 'ㄸ', sample: '따', name: '쌍디귿', rom: 'tt', hint: 't căng, chắc' },
+        { ch: 'ㅃ', sample: '빠', name: '쌍비읍', rom: 'pp', hint: 'p căng, không bật hơi' },
+        { ch: 'ㅆ', sample: '싸', name: '쌍시옷', rom: 'ss', hint: 's gắt, dứt khoát' },
+        { ch: 'ㅉ', sample: '짜', name: '쌍지읒', rom: 'jj', hint: 'ch căng, không bật hơi' }
+      ];
+
+      const ALL_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const ALL_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+      const ALL_JONG_OPT = [
+        { ch: '', label: 'Không', idx: 0 },
+        { ch: 'ㄱ', label: 'ㄱ (k)', idx: 1 },
+        { ch: 'ㄴ', label: 'ㄴ (n)', idx: 4 },
+        { ch: 'ㄷ', label: 'ㄷ (t)', idx: 7 },
+        { ch: 'ㄹ', label: 'ㄹ (l)', idx: 8 },
+        { ch: 'ㅁ', label: 'ㅁ (m)', idx: 16 },
+        { ch: 'ㅂ', label: 'ㅂ (p)', idx: 17 },
+        { ch: 'ㅅ', label: 'ㅅ (t)', idx: 19 },
+        { ch: 'ㅇ', label: 'ㅇ (ng)', idx: 21 }
+      ];
+      const VERTICAL_JUNG = new Set(['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅣ']);
+      const HORIZONTAL_JUNG = new Set(['ㅗ','ㅛ','ㅜ','ㅠ','ㅡ']);
+
+      function dirBadge(dir) {
+        if (dir === 'v') return '<span class="px-1.5 py-0.5 rounded bg-[#eef6fd] text-[#1f64a1] text-[10px] font-medium">Dọc</span>';
+        if (dir === 'h') return '<span class="px-1.5 py-0.5 rounded bg-[#fff6e6] text-[#b3741d] text-[10px] font-medium">Ngang</span>';
+        return '<span class="px-1.5 py-0.5 rounded bg-[#e8f7f1] text-[#2e8468] text-[10px] font-medium">Kép</span>';
+      }
+
+      document.getElementById('gridBasicVowels').innerHTML = BASIC_VOWELS.map(v => `
+        <button type="button" onclick="speakKorean('${v.sample}')" class="char-card p-3 flex flex-col items-center gap-1 text-center">
+          <div class="w-full flex items-center justify-between">${dirBadge(v.dir)}<i data-lucide="volume-2" class="w-3 h-3 text-[#8aa9c8]"></i></div>
+          <div class="text-4xl font-bold kr text-[#17304d] leading-tight">${v.ch}</div>
+          <div class="text-xs font-bold text-[#c96268]">${v.rom}</div>
+          <div class="text-[11px] text-[#54708f]">${v.hint}</div>
+        </button>`).join('');
+
+      document.getElementById('gridDoubleVowels').innerHTML = DOUBLE_VOWELS.map(v => `
+        <button type="button" onclick="speakKorean('${v.sample}')" class="char-card p-2.5 flex flex-col items-center gap-0.5 text-center">
+          <div class="w-full flex items-center justify-between">${dirBadge(v.dir)}<i data-lucide="volume-2" class="w-3 h-3 text-[#8aa9c8]"></i></div>
+          <div class="text-3xl font-bold kr text-[#17304d] leading-tight">${v.ch}</div>
+          <div class="text-xs font-bold text-[#c96268]">${v.rom}</div>
+          <div class="text-[10px] text-[#2b7cc2] font-medium kr">${v.recipe}</div>
+          <div class="text-[10px] text-[#54708f]">${v.hint}</div>
+        </button>`).join('');
+
+      document.getElementById('gridBasicCons').innerHTML = BASIC_CONS.map(c => `
+        <button type="button" onclick="speakKorean('${c.sample}')" class="char-card p-2.5 flex flex-col items-center gap-0.5 text-center">
+          <div class="w-full flex items-center justify-between"><span class="text-[10px] text-[#8aa9c8] kr">${c.name}</span><i data-lucide="volume-2" class="w-3 h-3 text-[#8aa9c8]"></i></div>
+          <div class="text-3xl font-bold kr text-[#17304d] leading-tight">${c.ch}</div>
+          <div class="text-xs font-bold text-[#2e8468]">${c.rom}</div>
+          <div class="text-[10px] text-[#54708f]">${c.hint}</div>
+        </button>`).join('');
+
+      document.getElementById('gridDoubleCons').innerHTML = DOUBLE_CONS.map(c => `
+        <button type="button" onclick="speakKorean('${c.sample}')" class="char-card p-3 flex flex-col items-center gap-0.5 text-center">
+          <div class="w-full flex items-center justify-between"><span class="text-[10px] text-[#8aa9c8] kr">${c.name}</span><i data-lucide="volume-2" class="w-3 h-3 text-[#8aa9c8]"></i></div>
+          <div class="text-3xl font-bold kr text-[#17304d] leading-tight">${c.ch}</div>
+          <div class="text-xs font-bold text-[#c96268]">${c.rom}</div>
+          <div class="text-[11px] text-[#54708f]">${c.hint}</div>
+        </button>`).join('');
+
+      // Interactive Syllable Builder
+      let selL = 0; // ㄱ
+      let selV = 0; // ㅏ
+      let selT = 0; // none
+
+      function updateBuilder() {
+        const syl = String.fromCharCode(0xAC00 + (selL * 21 + selV) * 28 + selT);
+        const cho = ALL_CHO[selL];
+        const jung = ALL_JUNG[selV];
+        const jongObj = ALL_JONG_OPT.find(x => x.idx === selT) || ALL_JONG_OPT[0];
+        document.getElementById('builderResult').textContent = syl;
+        document.getElementById('builderFormula').textContent = jongObj.ch ? `${cho} + ${jung} + ${jongObj.ch}` : `${cho} + ${jung}`;
+        document.getElementById('builderRom').textContent = RR_CHO[selL] + RR_JUNG[selV] + RR_JONG[selT];
+
+        let rule = VERTICAL_JUNG.has(jung)
+          ? 'Trái – Phải'
+          : (HORIZONTAL_JUNG.has(jung) ? 'Trên – Dưới' : 'Góc trên trái – Bao dưới phải');
+        if (selT > 0) rule += ' + Batchim ở dưới';
+        document.getElementById('builderRuleBadge').textContent = rule;
+
+        document.querySelectorAll('#builderCons button').forEach(b => b.classList.toggle('active', Number(b.dataset.i) === selL));
+        document.querySelectorAll('#builderVowels button').forEach(b => b.classList.toggle('active', Number(b.dataset.i) === selV));
+        document.querySelectorAll('#builderJong button').forEach(b => b.classList.toggle('active', Number(b.dataset.i) === selT));
+      }
+
+      document.getElementById('builderCons').innerHTML = ALL_CHO.map((ch, i) =>
+        `<button type="button" data-i="${i}" class="hangul-pill w-8 h-8 rounded-lg border border-[#cfe2f5] bg-white kr font-bold text-sm text-[#17304d]">${ch}</button>`
+      ).join('');
+      document.getElementById('builderVowels').innerHTML = ALL_JUNG.map((ch, i) =>
+        `<button type="button" data-i="${i}" class="hangul-pill w-8 h-8 rounded-lg border border-[#cfe2f5] bg-white kr font-bold text-sm text-[#17304d]">${ch}</button>`
+      ).join('');
+      document.getElementById('builderJong').innerHTML = ALL_JONG_OPT.map(o =>
+        `<button type="button" data-i="${o.idx}" class="hangul-pill px-2.5 h-8 rounded-lg border border-[#cfe2f5] bg-white text-xs font-medium text-[#17304d] kr">${o.label}</button>`
+      ).join('');
+
+      document.getElementById('builderCons').addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        selL = Number(b.dataset.i); updateBuilder();
+        speakKorean(document.getElementById('builderResult').textContent);
+      });
+      document.getElementById('builderVowels').addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        selV = Number(b.dataset.i); updateBuilder();
+        speakKorean(document.getElementById('builderResult').textContent);
+      });
+      document.getElementById('builderJong').addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        selT = Number(b.dataset.i); updateBuilder();
+        speakKorean(document.getElementById('builderResult').textContent);
+      });
+      document.getElementById('btnBuilderSpeak').addEventListener('click', () => {
+        speakKorean(document.getElementById('builderResult').textContent);
+      });
+
+      updateBuilder();
+
+      if (window.lucide && window.lucide.createIcons) refreshIcons();
+    }
 
   </script>
 </body>
