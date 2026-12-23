@@ -1605,6 +1605,76 @@
     </div>
   </div>
 
+  <!-- Modal: Add/Edit Phrase -->
+  <div id="phraseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="card bg-white w-full max-w-md p-5 sm:p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="phraseModalTitle" class="text-base font-bold text-[#17304d]">Thêm mẫu câu mới</h3>
+        <button type="button" id="btnClosePhraseModal" class="p-1 rounded-lg text-[#54708f] hover:bg-[#eef6fd]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="phraseForm" class="space-y-3">
+        <input type="hidden" id="phraseEditId" />
+        <div class="flex justify-end">
+          <button id="btnPhraseAiFill" type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2b7cc2] text-white text-[11px] font-medium hover:bg-[#1f64a1] transition shrink-0">
+            <i data-lucide="sparkles" class="w-3 h-3"></i>
+            AI tự điền
+          </button>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#54708f] mb-1">Câu tiếng Hàn *</label>
+          <input id="phraseKr" type="text" required placeholder="Ví dụ: 잠깐만요"
+            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] kr focus:outline-none focus:border-[#2b7cc2]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#54708f] mb-1">Phiên âm Latinh</label>
+          <input id="phraseRom" type="text" placeholder="Ví dụ: jam-kkan-man-yo"
+            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:border-[#2b7cc2]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#54708f] mb-1">Nghĩa tiếng Việt *</label>
+          <input id="phraseVi" type="text" required placeholder="Ví dụ: Chờ một chút ạ"
+            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:border-[#2b7cc2]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-[#54708f] mb-1">Tình huống</label>
+            <select id="phraseTopic"
+              class="w-full px-2.5 py-2 text-base sm:text-xs rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:border-[#2b7cc2]">
+              <option value="Giao tiếp">Giao tiếp</option>
+              <option value="Rủ rê / Hành động">Rủ rê / Hành động</option>
+              <option value="Cảm xúc">Cảm xúc</option>
+              <option value="An ủi">An ủi</option>
+              <option value="Nhờ vả">Nhờ vả</option>
+              <option value="Phim ảnh">Phim ảnh</option>
+              <option value="Xưng hô">Xưng hô</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#54708f] mb-1">Mức độ</label>
+            <select id="phraseLevel"
+              class="w-full px-2.5 py-2 text-base sm:text-xs rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:border-[#2b7cc2]">
+              <option value="Lịch sự">Lịch sự</option>
+              <option value="Thân mật">Thân mật</option>
+              <option value="Suồng sã">Suồng sã</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#54708f] mb-1">Ghi chú thêm (tùy chọn)</label>
+          <input id="phraseNote" type="text" placeholder="Ví dụ: Dùng khi nói với bạn thân"
+            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:border-[#2b7cc2]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelPhrase" class="px-4 py-2 text-xs font-medium rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eef6fd]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#2b7cc2] hover:bg-[#1f64a1] text-white">Lưu mẫu câu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-[#17304d] text-white text-sm shadow-lg"></div>
 
@@ -2076,6 +2146,9 @@
       const m = document.getElementById(id);
       m.classList.remove('hidden');
       m.classList.add('flex');
+      if (id === 'vocabModal' && typeof updateVocabDupAlert === 'function') {
+        setTimeout(() => updateVocabDupAlert(false), 30);
+      }
     }
 
     function closeModal(id) {
@@ -3768,7 +3841,10 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
           document.getElementById('vocabSource').value = 'AI phân tích';
           applyAiResultToModal(info, val);
           inputEl.value = '';
+          vocabDupDismissed = false;
+          vocabDupLastKey = '';
           openModal('vocabModal');
+          updateVocabDupAlert(false);
         }
       } catch (err) {
         showToast(err.message || 'Lỗi khi gọi AI.');
@@ -3820,6 +3896,12 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
     let timerStartedAt = null; // ms timestamp when current run started
     let timerBaseSec = 0;      // accumulated seconds before current run
     let sessionSeconds = 0;
+    let timerLastActiveAt = null; // last ms timestamp while tab was visibly open
+
+    function msToLocalDateKey(ms) {
+      const d = new Date(ms);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
 
     function loadTimerState() {
       try {
@@ -3828,7 +3910,28 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
           const p = JSON.parse(raw);
           timerBaseSec = Math.max(0, Number(p.baseSec) || 0);
           timerStartedAt = p.running && Number(p.startedAt) ? Number(p.startedAt) : null;
+          timerLastActiveAt = Number(p.lastActiveAt) || timerStartedAt;
           timerRunning = Boolean(p.running && timerStartedAt);
+
+          // Nếu đã qua ngày mới (12h đêm) khi bạn không còn mở trang -> tự tạm dừng tại mốc hoạt động cuối
+          if (timerRunning && timerStartedAt) {
+            const now = Date.now();
+            const startDay = msToLocalDateKey(timerStartedAt);
+            const curDay = todayKey();
+            const lastSeen = timerLastActiveAt || timerStartedAt;
+            const inactiveMs = now - lastSeen;
+            if (startDay !== curDay && inactiveMs > 2 * 60 * 1000) {
+              const safeEnd = Math.max(timerStartedAt, Math.min(lastSeen, timerStartedAt + 3 * 3600 * 1000));
+              timerBaseSec += Math.max(0, Math.floor((safeEnd - timerStartedAt) / 1000));
+              timerRunning = false;
+              timerStartedAt = null;
+              timerLastActiveAt = null;
+              saveTimerState();
+              setTimeout(() => {
+                if (typeof showToast === 'function') showToast('Đã tự tạm dừng đồng hồ khi qua ngày mới.');
+              }, 350);
+            }
+          }
         }
       } catch (e) {}
       syncElapsedSeconds();
@@ -3836,17 +3939,24 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
 
     function saveTimerState() {
       try {
+        if (timerRunning) timerLastActiveAt = Date.now();
         localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify({
           running: timerRunning,
           startedAt: timerStartedAt,
-          baseSec: timerBaseSec
+          baseSec: timerBaseSec,
+          lastActiveAt: timerLastActiveAt
         }));
       } catch (e) {}
     }
 
     function syncElapsedSeconds() {
       if (timerRunning && timerStartedAt) {
-        sessionSeconds = timerBaseSec + Math.max(0, Math.floor((Date.now() - timerStartedAt) / 1000));
+        const now = Date.now();
+        // Nếu người dùng đang mở trang trực tiếp thì vẫn tiếp tục đếm; cập nhật dấu hoạt động
+        if (typeof document === 'undefined' || !document.hidden) {
+          timerLastActiveAt = now;
+        }
+        sessionSeconds = timerBaseSec + Math.max(0, Math.floor((now - timerStartedAt) / 1000));
       } else {
         sessionSeconds = timerBaseSec;
       }
@@ -5925,6 +6035,73 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
         renderPhrasesSection();
       }
     });
+
+    async function analyzePhraseWithAI(query, meaningHint = '') {
+      const key = typeof getAiKey === 'function' ? getAiKey() : '';
+      if (!key) {
+        if (typeof openModal === 'function') openModal('aiModal');
+        throw new Error('Hãy dán Gemini API key trước nhé.');
+      }
+      const prompt = `Phân tích mẫu câu / cụm từ giao tiếp tiếng Hàn cho người Việt tự học.
+Đầu vào: "${query}"${meaningHint ? ` (gợi ý nghĩa: "${meaningHint}")` : ''}.
+Trả về ĐÚNG 1 JSON object (không markdown, không giải thích), KHÔNG chứa ký tự tiếng Nhật hoặc chữ Hán:
+{
+  "kr": "câu/cụm tiếng Hàn tự nhiên bằng Hangul (không chèn chữ Nhật/Hán)",
+  "rom": "phiên âm Latinh chuẩn Revised Romanization, tách âm tiết rõ bằng dấu gạch ngang",
+  "vi": "nghĩa tiếng Việt ngắn gọn tự nhiên",
+  "topic": "chọn 1 trong: Giao tiếp | Rủ rê / Hành động | Cảm xúc | An ủi | Nhờ vả | Phim ảnh | Xưng hô",
+  "level": "chọn 1 trong: Lịch sự | Thân mật | Suồng sã",
+  "note": "ghi chú ngắn gọn ngữ cảnh sử dụng nếu cần, hoặc chuỗi rỗng"
+}`;
+      const body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+      };
+      const raw = await callGeminiWithFallback(key, body);
+      const cleaned = String(raw || '').replace(/```json|```/gi, '').trim();
+      const parsed = JSON.parse(cleaned);
+      return parsed;
+    }
+
+    document.getElementById('btnPhraseAiFill')?.addEventListener('click', async () => {
+      const krEl = document.getElementById('phraseKr');
+      const viEl = document.getElementById('phraseVi');
+      const romEl = document.getElementById('phraseRom');
+      const topicEl = document.getElementById('phraseTopic');
+      const levelEl = document.getElementById('phraseLevel');
+      const noteEl = document.getElementById('phraseNote');
+      const q = (krEl?.value || '').trim() || (romEl?.value || '').trim() || (viEl?.value || '').trim();
+      if (!q) {
+        showToast('Nhập câu (tiếng Hàn, Latinh hoặc tiếng Việt) trước nhé.');
+        krEl?.focus();
+        return;
+      }
+      const btn = document.getElementById('btnPhraseAiFill');
+      if (btn) { btn.disabled = true; btn.textContent = 'Đang điền...'; }
+      try {
+        const info = await analyzePhraseWithAI(q, (viEl?.value || '').trim());
+        if (info) {
+          if (info.kr && krEl) krEl.value = info.kr;
+          if (info.rom && romEl) romEl.value = info.rom;
+          if (info.vi && viEl) viEl.value = info.vi;
+          const validTopics = ['Giao tiếp', 'Rủ rê / Hành động', 'Cảm xúc', 'An ủi', 'Nhờ vả', 'Phim ảnh', 'Xưng hô'];
+          if (info.topic && validTopics.includes(info.topic) && topicEl) topicEl.value = info.topic;
+          const validLevels = ['Lịch sự', 'Thân mật', 'Suồng sã'];
+          if (info.level && validLevels.includes(info.level) && levelEl) levelEl.value = info.level;
+          if (typeof info.note === 'string' && noteEl) noteEl.value = info.note;
+          showToast('AI đã điền mẫu câu xong — kiểm tra rồi bấm Lưu nhé!');
+        }
+      } catch (err) {
+        showToast(err.message || 'Lỗi khi gọi AI.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i data-lucide="sparkles" class="w-3 h-3"></i> AI tự điền';
+          refreshIcons();
+        }
+      }
+    });
+
     document.getElementById('phraseForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const editId = document.getElementById('phraseEditId').value;
@@ -5963,67 +6140,6 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       pullFromGist(true);
     }
   </script>
-  <!-- Modal: Add/Edit Phrase -->
-  <div id="phraseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="card bg-white w-full max-w-md p-5 sm:p-6 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between">
-        <h3 id="phraseModalTitle" class="text-base font-bold text-[#17304d]">Thêm mẫu câu mới</h3>
-        <button type="button" id="btnClosePhraseModal" class="p-1 rounded-lg text-[#54708f] hover:bg-[#eef6fd]">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form id="phraseForm" class="space-y-3">
-        <input type="hidden" id="phraseEditId" />
-        <div>
-          <label class="block text-xs font-medium text-[#54708f] mb-1">Câu tiếng Hàn *</label>
-          <input id="phraseKr" type="text" required placeholder="Ví dụ: 잠깐만요"
-            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] kr focus:outline-none focus:border-[#2b7cc2]" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-[#54708f] mb-1">Phiên âm Latinh</label>
-          <input id="phraseRom" type="text" placeholder="Ví dụ: jam-kkan-man-yo"
-            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:border-[#2b7cc2]" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-[#54708f] mb-1">Nghĩa tiếng Việt *</label>
-          <input id="phraseVi" type="text" required placeholder="Ví dụ: Chờ một chút ạ"
-            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:border-[#2b7cc2]" />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-medium text-[#54708f] mb-1">Tình huống</label>
-            <select id="phraseTopic"
-              class="w-full px-2.5 py-2 text-base sm:text-xs rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:border-[#2b7cc2]">
-              <option value="Giao tiếp">Giao tiếp</option>
-              <option value="Rủ rê / Hành động">Rủ rê / Hành động</option>
-              <option value="Cảm xúc">Cảm xúc</option>
-              <option value="An ủi">An ủi</option>
-              <option value="Nhờ vả">Nhờ vả</option>
-              <option value="Phim ảnh">Phim ảnh</option>
-              <option value="Xưng hô">Xưng hô</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-[#54708f] mb-1">Mức độ</label>
-            <select id="phraseLevel"
-              class="w-full px-2.5 py-2 text-base sm:text-xs rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:border-[#2b7cc2]">
-              <option value="Lịch sự">Lịch sự</option>
-              <option value="Thân mật">Thân mật</option>
-              <option value="Suồng sã">Suồng sã</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-[#54708f] mb-1">Ghi chú thêm (tùy chọn)</label>
-          <input id="phraseNote" type="text" placeholder="Ví dụ: Dùng khi nói với bạn thân"
-            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:border-[#2b7cc2]" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="btnCancelPhrase" class="px-4 py-2 text-xs font-medium rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eef6fd]">Hủy</button>
-          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#2b7cc2] hover:bg-[#1f64a1] text-white">Lưu mẫu câu</button>
-        </div>
-      </form>
-    </div>
-  </div>
+
 </body>
 </html>
