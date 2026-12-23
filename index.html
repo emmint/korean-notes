@@ -2639,12 +2639,20 @@
         return { main: String(note.body || '').trim(), ex: String(note.example).trim() };
       }
       const body = String(note.body || '');
-      // Match line starting with "Ví dụ", "VD", "Example", or "**Ví dụ"
+      // Match line starting with "Ví dụ", "VD", "Example", etc.
       const match = body.match(/(?:\r?\n)\s*(?:[-•*#\d.]+\s*)?(?:[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*)?(?:\*\*)?(?:Ví\s*dụ(?:\s*minh\s*họa)?|VD|Example)(?:\*\*)?(?=\s*[:\-–—.]|\s|$)[\s\S]*/iu);
       if (match && typeof match.index === 'number' && match.index > 0) {
         return {
           main: body.slice(0, match.index).trim(),
           ex: match[0].trim()
+        };
+      }
+      // Also detect numbered Korean example blocks like "1. 저는 학생이 아닙니다."
+      const numEx = body.match(/(?:\r?\n)\s*1\.\s+[^\r\n]*[\uac00-\ud7a3][\s\S]*/);
+      if (numEx && typeof numEx.index === 'number' && numEx.index > 0) {
+        return {
+          main: body.slice(0, numEx.index).trim(),
+          ex: numEx[0].trim()
         };
       }
       return { main: body.trim(), ex: '' };
