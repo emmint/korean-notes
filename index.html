@@ -1254,6 +1254,11 @@
       <form id="vocabForm" class="space-y-3.5">
         <input type="hidden" id="vocabId" />
         <div class="flex justify-end">
+          <button id="btnModalCheckNaver" type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#cfe2f5] bg-white text-[#1f64a1] text-[11px] font-medium hover:bg-[#eef6fd] transition shrink-0">
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+            Soát trên Naver
+          </button>
           <button id="btnModalAiFill" type="button"
             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#2b7cc2] text-white text-[11px] font-medium hover:bg-[#1f64a1] transition shrink-0">
             <i data-lucide="sparkles" class="w-3 h-3"></i>
@@ -1467,7 +1472,12 @@
         </div>
         <div>
           <label for="noteBody" class="block text-xs font-medium text-[#17304d] mb-1">Nội dung *</label>
-          <textarea id="noteBody" rows="5" required placeholder="Ghi ví dụ tiếng Hàn và nghĩa tiếng Việt..."
+          <textarea id="noteBody" rows="4" required placeholder="Công thức, cách dùng ngắn gọn..."
+            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] kr focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]"></textarea>
+        </div>
+        <div>
+          <label for="noteExample" class="block text-xs font-medium text-[#17304d] mb-1">Ví dụ (thu gọn dưới nút "Xem ví dụ")</label>
+          <textarea id="noteExample" rows="3" placeholder="Ví dụ: 저는 한국어를 공부해요. (Tôi học tiếng Hàn.)"
             class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] kr focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-1">
@@ -2630,7 +2640,7 @@
       }
       const body = String(note.body || '');
       // Match line starting with "Ví dụ", "VD", "Example", or "**Ví dụ"
-      const match = body.match(/(?:\r?\n)\s*(?:[-•*]\s*)?(?:\*\*)?(?:Ví\s*dụ|VD|Example)(?:\*\*)?(?=\s*[:\-–—.]|\s|$)[\s\S]*/i);
+      const match = body.match(/(?:\r?\n)\s*(?:[-•*#\d.]+\s*)?(?:[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\s*)?(?:\*\*)?(?:Ví\s*dụ(?:\s*minh\s*họa)?|VD|Example)(?:\*\*)?(?=\s*[:\-–—.]|\s|$)[\s\S]*/iu);
       if (match && typeof match.index === 'number' && match.index > 0) {
         return {
           main: body.slice(0, match.index).trim(),
@@ -3295,6 +3305,7 @@
         title: document.getElementById('noteTitle').value.trim(),
         tag: document.getElementById('noteTag').value,
         body: document.getElementById('noteBody').value.trim(),
+        example: (document.getElementById('noteExample')?.value || '').trim(),
         updatedAt: 'Cập nhật ' + nowStr
       };
       if (!payload.title || !payload.body) return;
@@ -3880,6 +3891,13 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
       }
     });
 
+
+    document.getElementById('btnModalCheckNaver')?.addEventListener('click', () => {
+      const q = (document.getElementById('vocabWord')?.value || document.getElementById('vocabMeaning')?.value || '').trim();
+      if (!q) { showToast('Nhập từ trước khi tra nhé.'); return; }
+      window.open(`https://ko.dict.naver.com/#/search?query=${encodeURIComponent(q)}`, '_blank', 'noopener');
+    });
+
     document.getElementById('btnModalAiFill').addEventListener('click', async () => {
       const raw = document.getElementById('vocabWord').value.trim();
       const meaningHint = document.getElementById('vocabMeaning').value.trim();
@@ -4397,12 +4415,17 @@ Hãy trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown, không g
 
       const instruction = `Bạn là giáo viên tiếng Hàn dạy cho người Việt mới bắt đầu.
 Hãy đọc nội dung ngữ pháp từ ghi chú chữ hoặc ảnh trang sách dưới đây, rồi tóm tắt ngắn gọn, dễ hiểu để người học mang đi ôn lại mọi lúc.
+QUY TẮC CHÍNH XÁC BẮT BUỘC (tự kiểm tra kỹ trước khi trả JSON):
+- CHỈ dùng 100% tiếng Hàn chuẩn (Hangul 한글) và tiếng Việt. TUYỆT ĐỐI KHÔNG trộn tiếng Nhật hoặc chữ Hán.
+- Tự soát lỗi chia đuôi câu và chính tả: ví dụ KHÔNG BAO GIỜ viết sai dạng lai tạp như "이습니까" (đúng là: Danh từ + 입니다 / 입니까?; Động-Tính từ gốc nguyên âm + -ㅂ니다 / -ㅂ니까?, gốc có batchim + -습니다 / -습니까?).
+- Nếu không chắc chắn 100% về một biến thể hoặc ngoại lệ, hãy ghi chú ngắn gọn rõ ràng thay vì bịa công thức.
 ${userText ? 'Yêu cầu / ghi chú người học: "' + userText + '"' : ''}
 Trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown):
 {
   "title": "Tên ngắn gọn của cấu trúc ngữ pháp hoặc mẹo học",
   "tag": "chọn đúng 1 trong: Ngữ pháp | Từ vựng | Phát âm | Mẹo học | Khác",
-  "body": "Giải thích công thức, cách dùng ngắn gọn và 2-3 ví dụ CHỈ dùng 100% tiếng Hàn (한글) kèm nghĩa tiếng Việt (TUYỆT ĐỐI KHÔNG trộn tiếng Nhật hay tiếng Trung) (dùng xuống dòng \n để dễ đọc)"
+  "body": "Giải thích công thức và cách dùng thật ngắn gọn (KHÔNG để ví dụ vào trường này; dùng xuống dòng \n để dễ đọc)",
+  "example": "2-3 câu ví dụ CHỈ dùng 100% tiếng Hàn (한글) kèm nghĩa tiếng Việt (TUYỆT ĐỐI KHÔNG trộn tiếng Nhật hay tiếng Trung), mỗi ví dụ một dòng"
 }`;
 
       const parts = [{ text: instruction }];
@@ -4445,6 +4468,7 @@ Trả về ĐÚNG 1 JSON object hợp lệ (không thêm markdown):
           if (info.tag && Array.from(tagSel.options).some(o => o.value === info.tag)) tagSel.value = info.tag;
           else tagSel.value = 'Ngữ pháp';
           document.getElementById('noteBody').value = info.body || '';
+          if (document.getElementById('noteExample')) document.getElementById('noteExample').value = info.example || '';
           inputEl.value = '';
           pendingGrammarImgBase64 = '';
           pendingGrammarImgMime = '';
