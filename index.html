@@ -1023,6 +1023,24 @@
 
     <!-- TAB: COMMON PHRASES (MẪU CÂU) -->
     <section id="tab-phrases" class="space-y-4 hidden">
+      <div class="card p-4 bg-gradient-to-r from-[#eef6fd] via-white to-[#f3f9ff] border-[#bdd9f3] space-y-2.5">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="quickPhraseInput" type="text" placeholder="Ví dụ: 괜찮아요, gwaenchanhayo, hoặc ăn cơm chưa?..."
+            class="flex-1 px-3 py-2 text-base sm:text-sm rounded-xl border border-[#cfe2f5] bg-white focus:outline-none focus:border-[#2b7cc2]" />
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnQuickPhraseAi" type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#2b7cc2] hover:bg-[#1f64a1] text-white text-xs font-semibold transition flex-1 sm:flex-none">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span id="quickPhraseAiLabel">AI phân tích &amp; điền</span>
+            </button>
+            <button id="btnQuickPhraseManual" type="button"
+              class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl border border-[#cfe2f5] bg-white hover:bg-[#eef6fd] text-[#17304d] text-xs font-medium transition">
+              Tự điền
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="card p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
           <div class="relative flex-1">
@@ -6008,6 +6026,51 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
     document.getElementById('phraseSearch')?.addEventListener('input', renderPhrasesSection);
     document.getElementById('phraseLevelFilter')?.addEventListener('change', renderPhrasesSection);
     document.getElementById('btnAddPhrase')?.addEventListener('click', () => openPhraseModal(null));
+
+    async function runQuickPhraseAi() {
+      const inputEl = document.getElementById('quickPhraseInput');
+      const val = (inputEl?.value || '').trim();
+      if (!val) {
+        showToast('Nhập mẫu câu (tiếng Hàn, Latinh hoặc tiếng Việt) trước nhé.');
+        inputEl?.focus();
+        return;
+      }
+      const btn = document.getElementById('btnQuickPhraseAi');
+      const lbl = document.getElementById('quickPhraseAiLabel');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = 'Đang phân tích...';
+      try {
+        const info = await analyzePhraseWithAI(val);
+        if (info) {
+          openPhraseModal({
+            id: '',
+            kr: info.kr || val,
+            rom: info.rom || '',
+            vi: info.vi || '',
+            topic: info.topic || 'Giao tiếp',
+            level: info.level || 'Lịch sự',
+            note: info.note || ''
+          });
+          document.getElementById('phraseModalTitle').textContent = 'Kiểm tra & lưu mẫu câu AI vừa phân tích';
+          if (inputEl) inputEl.value = '';
+        }
+      } catch (err) {
+        showToast(err.message || 'Lỗi khi gọi AI.');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = 'AI phân tích & điền';
+      }
+    }
+
+    document.getElementById('btnQuickPhraseAi')?.addEventListener('click', runQuickPhraseAi);
+    document.getElementById('btnQuickPhraseManual')?.addEventListener('click', () => openPhraseModal(null));
+    document.getElementById('quickPhraseInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runQuickPhraseAi();
+      }
+    });
+
     document.getElementById('btnClosePhraseModal')?.addEventListener('click', closePhraseModal);
     document.getElementById('btnCancelPhrase')?.addEventListener('click', closePhraseModal);
     document.getElementById('phraseModal')?.addEventListener('click', (e) => {
@@ -6037,7 +6100,7 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
     });
 
     async function analyzePhraseWithAI(query, meaningHint = '') {
-      const key = typeof getAiKey === 'function' ? getAiKey() : '';
+      const key = typeof loadAiKey === 'function' ? loadAiKey() : '';
       if (!key) {
         if (typeof openModal === 'function') openModal('aiModal');
         throw new Error('Hãy dán Gemini API key trước nhé.');
