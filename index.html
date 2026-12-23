@@ -6120,8 +6120,11 @@ Trả về ĐÚNG 1 JSON object (không markdown, không giải thích), KHÔNG 
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
       };
-      const raw = await callGeminiWithFallback(key, body);
-      const cleaned = String(raw || '').replace(/```json|```/gi, '').trim();
+      const data = await callGeminiWithFallback(key, body);
+      const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+        data.candidates[0].content.parts && data.candidates[0].content.parts[0] &&
+        data.candidates[0].content.parts[0].text) || '';
+      const cleaned = String(rawText).replace(/```json|```/gi, '').trim();
       const parsed = JSON.parse(cleaned);
       return parsed;
     }
