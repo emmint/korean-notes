@@ -393,6 +393,10 @@
           <i data-lucide="feather" class="w-4 h-4"></i>
           Luyện viết
         </button>
+        <button data-tab="phrases" data-group="vocab" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          Mẫu câu
+        </button>
 
         <button data-tab="notes" data-group="grammar" type="button" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm text-[#54708f] hover:bg-[#eaf4fd] whitespace-nowrap">
           <i data-lucide="sticky-note" class="w-4 h-4"></i>
@@ -452,6 +456,7 @@
             <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#e8f7f1] text-[#2e8468]">Từ vựng</span>
             <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#eef6fd] text-[#1f64a1]">Trả từ vựng</span>
             <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#fdeff1] text-[#c96268]">Luyện viết</span>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[#eef6fd] text-[#2b7cc2]">Mẫu câu</span>
           </div>
         </button>
 
@@ -1016,6 +1021,34 @@
       <div id="writeCardsList" class="space-y-4 pb-8"></div>
     </section>
 
+    <!-- TAB: COMMON PHRASES (MẪU CÂU) -->
+    <section id="tab-phrases" class="space-y-4 hidden">
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-[#8aa9c8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="phraseSearch" type="text" placeholder="Tìm câu tiếng Hàn, phiên âm hoặc nghĩa tiếng Việt..."
+              class="w-full pl-9 pr-3 py-2 text-base sm:text-sm rounded-xl border border-[#cfe2f5] bg-white focus:outline-none focus:border-[#2b7cc2]" />
+          </div>
+          <select id="phraseLevelFilter" aria-label="Lọc mức độ lịch sự"
+            class="px-3 py-2 text-base sm:text-xs font-medium rounded-xl border border-[#cfe2f5] bg-white text-[#17304d] focus:outline-none focus:border-[#2b7cc2]">
+            <option value="Tất cả">Tất cả mức</option>
+            <option value="Lịch sự">Lịch sự</option>
+            <option value="Thân mật">Thân mật</option>
+            <option value="Suồng sã">Suồng sã</option>
+          </select>
+          <button id="btnAddPhrase" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#2b7cc2] hover:bg-[#1f64a1] text-white text-xs font-semibold transition shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Thêm mẫu câu
+          </button>
+        </div>
+        <div id="phraseTopicChips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="phraseList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pb-6"></div>
+    </section>
+
     <!-- TAB: TIMER & STREAK -->
     <section id="tab-timer" class="space-y-4 hidden">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -1270,6 +1303,19 @@
           <label for="vocabSource" class="block text-xs font-medium text-[#17304d] mb-1">Nguồn / Bài / Trang sách</label>
           <input id="vocabSource" type="text" placeholder="Ví dụ: Sách Sơ cấp 1 · Bài 2, tr. 34"
             class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:ring-2 focus:ring-[#2b7cc2]/20 focus:border-[#2b7cc2]" />
+        </div>
+        <div id="vocabDupAlert" class="hidden rounded-xl border border-[#f0c78b] bg-[#fff8ec] p-3 text-xs text-[#7a4b0b] space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-semibold flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-[#c07b1c] shrink-0"></i>
+              <span>Từ này có thể đã có trong kho — kiểm tra lại nhé:</span>
+            </div>
+            <button id="btnDismissVocabDup" type="button"
+              class="px-2 py-0.5 rounded-md border border-[#e6b974] bg-white hover:bg-[#ffefd4] text-[#7a4b0b] font-medium shrink-0 transition">
+              Tắt thông báo
+            </button>
+          </div>
+          <ul id="vocabDupList" class="pl-5 list-disc space-y-0.5 text-[11px] text-[#5e3d0d]"></ul>
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button data-close-modal="vocabModal" type="button" class="px-4 py-2 text-sm rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eaf4fd]">Hủy</button>
@@ -2592,6 +2638,7 @@
       vocab: 'vocab',
       quiz: 'vocab',
       write: 'vocab',
+      phrases: 'vocab',
       notes: 'grammar',
       links: 'grammar'
     };
@@ -2618,7 +2665,7 @@
     }
 
     function switchTab(tab) {
-      const validTabs = ['home', 'roadmap', 'hangul', 'vocab', 'quiz', 'write', 'timer', 'links', 'notes'];
+      const validTabs = ['home', 'roadmap', 'hangul', 'vocab', 'quiz', 'write', 'phrases', 'timer', 'links', 'notes'];
       if (!validTabs.includes(tab)) tab = 'home';
       activeTab = tab;
       try { localStorage.setItem(TAB_STORAGE_KEY, tab); } catch (e) {}
@@ -2648,6 +2695,9 @@
       if (isHome) renderHomeHub();
       if (tab === 'hangul' && typeof initHangulTab === 'function') {
         initHangulTab();
+      }
+      if (tab === 'phrases' && typeof renderPhrasesSection === 'function') {
+        renderPhrasesSection();
       }
       if (tab === 'write' && typeof renderWriteSection === 'function') {
         renderWriteSection();
@@ -2879,6 +2929,82 @@
       openModal('vocabModal');
     });
 
+
+    // Duplicate warning helper (non-blocking)
+    let vocabDupDismissed = false;
+    let vocabDupLastKey = '';
+
+    function normDupText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9\uac00-\ud7a3\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function findDuplicateVocab(word, meaning, excludeId) {
+      const wNorm = normDupText(word);
+      const mNorm = normDupText(meaning);
+      const mParts = String(meaning || '')
+        .split(/[,;/]/)
+        .map(s => normDupText(s))
+        .filter(s => s.length >= 2);
+      if (!wNorm && !mNorm) return [];
+      return state.vocab.filter(v => {
+        if (excludeId && v.id === excludeId) return false;
+        const vw = normDupText(v.word);
+        const vm = normDupText(v.meaning);
+        if (wNorm && vw && vw === wNorm) return true;
+        if (mNorm && vm && vm === mNorm) return true;
+        if (mParts.length > 0 && vm) {
+          const vParts = String(v.meaning || '')
+            .split(/[,;/]/)
+            .map(s => normDupText(s))
+            .filter(s => s.length >= 2);
+          if (mParts.some(mp => vParts.includes(mp))) return true;
+        }
+        return false;
+      });
+    }
+
+    function updateVocabDupAlert(forceShow = false) {
+      const alertEl = document.getElementById('vocabDupAlert');
+      const listEl = document.getElementById('vocabDupList');
+      if (!alertEl || !listEl) return [];
+      const id = document.getElementById('vocabId')?.value || '';
+      const word = document.getElementById('vocabWord')?.value.trim() || '';
+      const meaning = document.getElementById('vocabMeaning')?.value.trim() || '';
+      const key = `${id}|${normDupText(word)}|${normDupText(meaning)}`;
+      if (key !== vocabDupLastKey) {
+        vocabDupDismissed = false;
+        vocabDupLastKey = key;
+      }
+      const matches = findDuplicateVocab(word, meaning, id);
+      if (matches.length === 0 || (vocabDupDismissed && !forceShow)) {
+        alertEl.classList.add('hidden');
+        return matches;
+      }
+      listEl.innerHTML = matches.slice(0, 5).map(m =>
+        `<li><span class="kr font-semibold">${escapeHtml(m.word || '')}</span> — ${escapeHtml(m.meaning || '')}${m.topic ? ` <span class="text-[#8a652e]">(${escapeHtml(m.topic)})</span>` : ''}</li>`
+      ).join('');
+      if (matches.length > 5) {
+        listEl.innerHTML += `<li>… và ${matches.length - 5} từ tương tự khác.</li>`;
+      }
+      alertEl.classList.remove('hidden');
+      refreshIcons();
+      return matches;
+    }
+
+    document.getElementById('vocabWord')?.addEventListener('input', () => updateVocabDupAlert(false));
+    document.getElementById('vocabMeaning')?.addEventListener('input', () => updateVocabDupAlert(false));
+    document.getElementById('btnDismissVocabDup')?.addEventListener('click', () => {
+      vocabDupDismissed = true;
+      document.getElementById('vocabDupAlert')?.classList.add('hidden');
+    });
+
     document.getElementById('vocabForm').addEventListener('submit', e => {
       e.preventDefault();
       const id = document.getElementById('vocabId').value;
@@ -2890,6 +3016,14 @@
       const example = document.getElementById('vocabExample').value.trim();
       const source = document.getElementById('vocabSource').value.trim();
       if (!word || !meaning) return;
+
+      // Cảnh báo trùng từ (không khóa — bấm Tắt thông báo rồi Lưu tiếp bình thường)
+      const dups = findDuplicateVocab(word, meaning, id);
+      if (dups.length > 0 && !vocabDupDismissed) {
+        updateVocabDupAlert(true);
+        document.getElementById('vocabDupAlert')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
 
       if (id) {
         const v = state.vocab.find(x => x.id === id);
@@ -2918,6 +3052,9 @@
         });
         showToast('Đã thêm từ mới vào danh sách nhai hôm nay.');
       }
+      vocabDupDismissed = false;
+      vocabDupLastKey = '';
+      document.getElementById('vocabDupAlert')?.classList.add('hidden');
       saveState();
       closeModal('vocabModal');
       renderAll();
@@ -5439,6 +5576,379 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
     }
 
 
+
+    // =========================================================
+    // COMMON PHRASES TAB (MẪU CÂU GIAO TIẾP)
+    // =========================================================
+    const PHRASES_STORAGE_KEY = 'korean_study_phrases_v1';
+    const PHRASES_TOPICS = ['Tất cả', 'Giao tiếp', 'Rủ rê / Hành động', 'Cảm xúc', 'An ủi', 'Nhờ vả', 'Phim ảnh', 'Xưng hô'];
+    const PHRASES_DEFAULT = [
+      {
+            "id": "p-1",
+            "kr": "가자",
+            "rom": "ga-ja",
+            "vi": "Đi thôi!",
+            "topic": "Rủ rê / Hành động",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-2",
+            "kr": "기분 좋아",
+            "rom": "gi-bun jo-a",
+            "vi": "Tâm trạng tốt / Thấy vui",
+            "topic": "Cảm xúc",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-3",
+            "kr": "장난하니?",
+            "rom": "jang-nan-ha-ni?",
+            "vi": "Đùa tôi à?",
+            "topic": "Phim ảnh",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-4",
+            "kr": "뻥치지 마",
+            "rom": "ppeong-chi-ji ma",
+            "vi": "Đừng có nói xạo",
+            "topic": "Phim ảnh",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-5",
+            "kr": "오해하지 마",
+            "rom": "o-hae-ha-ji ma",
+            "vi": "Đừng hiểu lầm",
+            "topic": "Giao tiếp",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-6",
+            "kr": "아싸!",
+            "rom": "a-ssa!",
+            "vi": "Tuyệt quá! / Đã quá!",
+            "topic": "Cảm xúc",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-7",
+            "kr": "잠깐만요",
+            "rom": "jam-kkan-man-yo",
+            "vi": "Chờ một chút ạ",
+            "topic": "Giao tiếp",
+            "level": "Lịch sự",
+            "note": ""
+      },
+      {
+            "id": "p-8",
+            "kr": "하지 말라고",
+            "rom": "ha-ji mal-la-go",
+            "vi": "Đã bảo đừng làm thế mà",
+            "topic": "Phim ảnh",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-9",
+            "kr": "거짓말이야",
+            "rom": "geo-jin-ma-ri-ya",
+            "vi": "Là nói dối đó",
+            "topic": "Phim ảnh",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-10",
+            "kr": "죽을래?",
+            "rom": "ju-geul-lae?",
+            "vi": "Muốn chết hả?",
+            "topic": "Phim ảnh",
+            "level": "Thân mật",
+            "note": "Thường dùng đùa hoặc cãi nhau trong phim"
+      },
+      {
+            "id": "p-11",
+            "kr": "너 미쳤어?",
+            "rom": "neo mi-chyeo-sseo?",
+            "vi": "Cậu điên rồi à?",
+            "topic": "Phim ảnh",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-12",
+            "kr": "자기야",
+            "rom": "ja-gi-ya",
+            "vi": "Em yêu / Anh yêu / Cưng ơi",
+            "topic": "Xưng hô",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-13",
+            "kr": "미친놈",
+            "rom": "mi-chin-nom",
+            "vi": "Đồ điên / Thằng điên",
+            "topic": "Phim ảnh",
+            "level": "Suồng sã",
+            "note": "Lời nặng, chỉ để nghe hiểu trong phim"
+      },
+      {
+            "id": "p-14",
+            "kr": "제발",
+            "rom": "je-bal",
+            "vi": "Làm ơn đi…",
+            "topic": "Nhờ vả",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-15",
+            "kr": "보고 싶어",
+            "rom": "bo-go si-peo",
+            "vi": "Nhớ cậu / Nhớ anh, em",
+            "topic": "Cảm xúc",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-16",
+            "kr": "걱정 마",
+            "rom": "geok-jeong ma",
+            "vi": "Đừng lo nhé",
+            "topic": "An ủi",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-17",
+            "kr": "어머!",
+            "rom": "eo-meo!",
+            "vi": "Ôi trời ơi! / Trời đất ơi!",
+            "topic": "Cảm xúc",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-18",
+            "kr": "가지 마",
+            "rom": "ga-ji ma",
+            "vi": "Đừng đi mà",
+            "topic": "Phim ảnh",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-19",
+            "kr": "울지 마",
+            "rom": "ul-ji ma",
+            "vi": "Đừng khóc mà",
+            "topic": "An ủi",
+            "level": "Thân mật",
+            "note": ""
+      },
+      {
+            "id": "p-20",
+            "kr": "상관없어요",
+            "rom": "sang-gwan-eop-seo-yo",
+            "vi": "Tôi không quan tâm / Không liên quan",
+            "topic": "Giao tiếp",
+            "level": "Lịch sự",
+            "note": ""
+      }
+];
+
+    let phrasesData = [];
+    let selectedPhraseTopic = 'Tất cả';
+
+    function loadPhrases() {
+      try {
+        const raw = localStorage.getItem(PHRASES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            let cleaned = false;
+            parsed.forEach(p => {
+              if (p && typeof p.note === 'string' && p.note.includes('Đã sửa từ')) {
+                p.note = '';
+                cleaned = true;
+              }
+            });
+            phrasesData = parsed;
+            if (cleaned) savePhrases();
+            return;
+          }
+        }
+      } catch (_) {}
+      phrasesData = PHRASES_DEFAULT.map(x => Object.assign({}, x));
+      savePhrases();
+    }
+
+    function savePhrases() {
+      try { localStorage.setItem(PHRASES_STORAGE_KEY, JSON.stringify(phrasesData)); } catch (_) {}
+    }
+
+    function phraseLevelBadge(level) {
+      if (level === 'Lịch sự') return 'bg-[#e8f7f1] text-[#2e8468]';
+      if (level === 'Suồng sã') return 'bg-[#fdeff1] text-[#c96268]';
+      return 'bg-[#eef6fd] text-[#1f64a1]';
+    }
+
+    function renderPhrasesSection() {
+      const chipsEl = document.getElementById('phraseTopicChips');
+      const listEl = document.getElementById('phraseList');
+      if (!chipsEl || !listEl) return;
+
+      const searchVal = (document.getElementById('phraseSearch')?.value || '').trim().toLowerCase();
+      const levelVal = document.getElementById('phraseLevelFilter')?.value || 'Tất cả';
+
+      chipsEl.innerHTML = PHRASES_TOPICS.map(t => {
+        const cnt = t === 'Tất cả' ? phrasesData.length : phrasesData.filter(p => (p.topic || 'Giao tiếp') === t).length;
+        const active = selectedPhraseTopic === t;
+        return `<button type="button" data-phrase-topic="${escapeHtml(t)}"
+          class="px-3 py-1 rounded-full text-xs font-medium border transition ${active ? 'bg-[#2b7cc2] text-white border-[#2b7cc2]' : 'bg-white text-[#54708f] border-[#cfe2f5] hover:bg-[#eef6fd]'}">
+          ${escapeHtml(t)} (${cnt})
+        </button>`;
+      }).join('');
+
+      const filtered = phrasesData.filter(p => {
+        if (selectedPhraseTopic !== 'Tất cả' && (p.topic || 'Giao tiếp') !== selectedPhraseTopic) return false;
+        if (levelVal !== 'Tất cả' && (p.level || 'Thân mật') !== levelVal) return false;
+        if (searchVal) {
+          const hay = `${p.kr || ''} ${p.rom || ''} ${p.vi || ''} ${p.note || ''}`.toLowerCase();
+          if (!hay.includes(searchVal)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="sm:col-span-2 card p-8 text-center text-sm text-[#54708f]">Chưa có mẫu câu phù hợp với bộ lọc này.</div>`;
+        refreshIcons();
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => `
+        <article class="card p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xl font-bold kr text-[#17304d]">${escapeHtml(p.kr || '')}</div>
+              <button type="button" data-phrase-action="speak" data-kr="${escapeHtml(p.kr || '')}"
+                class="w-8 h-8 rounded-full bg-[#eef6fd] hover:bg-[#dceeff] text-[#1f64a1] flex items-center justify-center shrink-0 transition"
+                title="Nghe phát âm">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            ${p.rom ? `<div class="text-xs font-semibold text-[#c96268]">${escapeHtml(p.rom)}</div>` : ''}
+            <div class="text-sm font-medium text-[#17304d]">${escapeHtml(p.vi || '')}</div>
+            ${p.note ? `<div class="text-xs text-[#54708f] italic">${escapeHtml(p.note)}</div>` : ''}
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#e5f0fb]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f3f8fe] text-[#54708f]">${escapeHtml(p.topic || 'Giao tiếp')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${phraseLevelBadge(p.level)}">${escapeHtml(p.level || 'Thân mật')}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-phrase-action="edit" data-id="${escapeHtml(p.id)}"
+                class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#eef6fd] hover:text-[#1f64a1]" title="Sửa">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-phrase-action="delete" data-id="${escapeHtml(p.id)}"
+                class="p-1.5 rounded-lg text-[#54708f] hover:bg-[#fdeff1] hover:text-[#c96268]" title="Xóa">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      refreshIcons();
+    }
+
+    function openPhraseModal(editItem = null) {
+      const modal = document.getElementById('phraseModal');
+      if (!modal) return;
+      document.getElementById('phraseModalTitle').textContent = editItem ? 'Sửa mẫu câu' : 'Thêm mẫu câu mới';
+      document.getElementById('phraseEditId').value = editItem ? editItem.id : '';
+      document.getElementById('phraseKr').value = editItem ? (editItem.kr || '') : '';
+      document.getElementById('phraseRom').value = editItem ? (editItem.rom || '') : '';
+      document.getElementById('phraseVi').value = editItem ? (editItem.vi || '') : '';
+      document.getElementById('phraseTopic').value = editItem ? (editItem.topic || 'Giao tiếp') : 'Giao tiếp';
+      document.getElementById('phraseLevel').value = editItem ? (editItem.level || 'Lịch sự') : 'Lịch sự';
+      document.getElementById('phraseNote').value = editItem ? (editItem.note || '') : '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('phraseKr')?.focus(), 50);
+    }
+
+    function closePhraseModal() {
+      const modal = document.getElementById('phraseModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    loadPhrases();
+
+    document.getElementById('phraseSearch')?.addEventListener('input', renderPhrasesSection);
+    document.getElementById('phraseLevelFilter')?.addEventListener('change', renderPhrasesSection);
+    document.getElementById('btnAddPhrase')?.addEventListener('click', () => openPhraseModal(null));
+    document.getElementById('btnClosePhraseModal')?.addEventListener('click', closePhraseModal);
+    document.getElementById('btnCancelPhrase')?.addEventListener('click', closePhraseModal);
+    document.getElementById('phraseModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'phraseModal') closePhraseModal();
+    });
+    document.getElementById('phraseTopicChips')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-phrase-topic]');
+      if (!btn) return;
+      selectedPhraseTopic = btn.dataset.phraseTopic;
+      renderPhrasesSection();
+    });
+    document.getElementById('phraseList')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-phrase-action]');
+      if (!btn) return;
+      const action = btn.dataset.phraseAction;
+      if (action === 'speak') {
+        speakKorean(btn.dataset.kr || '');
+      } else if (action === 'edit') {
+        const item = phrasesData.find(p => p.id === btn.dataset.id);
+        if (item) openPhraseModal(item);
+      } else if (action === 'delete') {
+        const id = btn.dataset.id;
+        phrasesData = phrasesData.filter(p => p.id !== id);
+        savePhrases();
+        renderPhrasesSection();
+      }
+    });
+    document.getElementById('phraseForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('phraseEditId').value;
+      const entry = {
+        id: editId || ('p-' + Date.now()),
+        kr: document.getElementById('phraseKr').value.trim(),
+        rom: document.getElementById('phraseRom').value.trim(),
+        vi: document.getElementById('phraseVi').value.trim(),
+        topic: document.getElementById('phraseTopic').value,
+        level: document.getElementById('phraseLevel').value,
+        note: document.getElementById('phraseNote').value.trim()
+      };
+      if (!entry.kr || !entry.vi) return;
+      if (editId) {
+        const idx = phrasesData.findIndex(p => p.id === editId);
+        if (idx !== -1) phrasesData[idx] = entry;
+      } else {
+        phrasesData.unshift(entry);
+      }
+      savePhrases();
+      closePhraseModal();
+      renderPhrasesSection();
+    });
+
     // Restore last active tab & topic across reloads
     try {
       const savedTopic = localStorage.getItem(TOPIC_STORAGE_KEY);
@@ -5453,5 +5963,67 @@ Trả về ĐÚNG 1 JSON array (không markdown), mỗi phần tử:
       pullFromGist(true);
     }
   </script>
+  <!-- Modal: Add/Edit Phrase -->
+  <div id="phraseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="card bg-white w-full max-w-md p-5 sm:p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="phraseModalTitle" class="text-base font-bold text-[#17304d]">Thêm mẫu câu mới</h3>
+        <button type="button" id="btnClosePhraseModal" class="p-1 rounded-lg text-[#54708f] hover:bg-[#eef6fd]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="phraseForm" class="space-y-3">
+        <input type="hidden" id="phraseEditId" />
+        <div>
+          <label class="block text-xs font-medium text-[#54708f] mb-1">Câu tiếng Hàn *</label>
+          <input id="phraseKr" type="text" required placeholder="Ví dụ: 잠깐만요"
+            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] kr focus:outline-none focus:border-[#2b7cc2]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#54708f] mb-1">Phiên âm Latinh</label>
+          <input id="phraseRom" type="text" placeholder="Ví dụ: jam-kkan-man-yo"
+            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:border-[#2b7cc2]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#54708f] mb-1">Nghĩa tiếng Việt *</label>
+          <input id="phraseVi" type="text" required placeholder="Ví dụ: Chờ một chút ạ"
+            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:border-[#2b7cc2]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-[#54708f] mb-1">Tình huống</label>
+            <select id="phraseTopic"
+              class="w-full px-2.5 py-2 text-base sm:text-xs rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:border-[#2b7cc2]">
+              <option value="Giao tiếp">Giao tiếp</option>
+              <option value="Rủ rê / Hành động">Rủ rê / Hành động</option>
+              <option value="Cảm xúc">Cảm xúc</option>
+              <option value="An ủi">An ủi</option>
+              <option value="Nhờ vả">Nhờ vả</option>
+              <option value="Phim ảnh">Phim ảnh</option>
+              <option value="Xưng hô">Xưng hô</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#54708f] mb-1">Mức độ</label>
+            <select id="phraseLevel"
+              class="w-full px-2.5 py-2 text-base sm:text-xs rounded-lg border border-[#cfe2f5] bg-white focus:outline-none focus:border-[#2b7cc2]">
+              <option value="Lịch sự">Lịch sự</option>
+              <option value="Thân mật">Thân mật</option>
+              <option value="Suồng sã">Suồng sã</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#54708f] mb-1">Ghi chú thêm (tùy chọn)</label>
+          <input id="phraseNote" type="text" placeholder="Ví dụ: Dùng khi nói với bạn thân"
+            class="w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#cfe2f5] focus:outline-none focus:border-[#2b7cc2]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelPhrase" class="px-4 py-2 text-xs font-medium rounded-lg border border-[#cfe2f5] text-[#54708f] hover:bg-[#eef6fd]">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-[#2b7cc2] hover:bg-[#1f64a1] text-white">Lưu mẫu câu</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </body>
 </html>
